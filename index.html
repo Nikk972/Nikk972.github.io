@@ -7,7 +7,7 @@
   <title>NEXUS ARENA // TRIVIA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lilita+One&family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -29,7 +29,7 @@
       <div class="header-actions">
         <span class="hud-pill">USATE <strong id="hud-used">0</strong></span>
         <span class="hud-pill hud-gold">VITTORIE <strong id="hud-wins">0</strong></span>
-        <button class="icon-btn" id="sound-btn" type="button" onclick="toggleSound()" aria-label="Audio on/off">🔊</button>
+        <button class="icon-btn" id="sound-btn" type="button" onclick="toggleSound()" aria-label="Audio on/off">Audio off</button>
       </div>
     </header>
 
@@ -45,7 +45,7 @@
     <main id="menu-screen" class="screen active">
       <div class="hero">
         <h1>Scegli la tua <span>sfida</span></h1>
-        <p class="subtitle">Domande e risposte rimescolate a ogni partita &bull; Combo, bonus rapidità e power-up</p>
+        <p class="subtitle">Domande e risposte rimescolate a ogni partita. Combo, bonus rapidità e power-up.</p>
       </div>
 
       <div class="modes-grid">
@@ -60,9 +60,7 @@
 
         <button type="button" class="mode-card rarity-legend stagger-item" style="--i:1" onclick="setupTournament()">
           <span class="mode-top"><span class="mode-badge">Eliminazione</span><span class="mode-num">02</span></span>
-          <span class="mode-center"><span class="mode-mark">
-            <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/><path d="M6 6H4a2 2 0 0 0 2 2M18 6h2a2 2 0 0 1-2 2"/><path d="M12 14v5M8 21h8"/></svg>
-          </span></span>
+          <span class="mode-center"><span class="mode-mark">VS</span></span>
           <span class="mode-footer">
             <span class="mode-text"><span class="mode-title">Torneo</span><span class="mode-desc">Tabellone da 2, 4 o 8 con morte improvvisa.</span></span>
             <span class="mode-action">Gioca</span>
@@ -70,18 +68,25 @@
         </button>
 
         <button type="button" class="mode-card rarity-epic stagger-item" style="--i:2" onclick="setupJeopardy()">
-          <span class="mode-top"><span class="mode-badge">Squadre</span><span class="mode-num">03</span></span>
-          <span class="mode-center"><span class="mode-mark">
-            <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>
-          </span></span>
+          <span class="mode-top"><span class="mode-badge">12 argomenti</span><span class="mode-num">03</span></span>
+          <span class="mode-center"><span class="mode-mark">6x5</span></span>
           <span class="mode-footer">
-            <span class="mode-text"><span class="mode-title">Jeopardy</span><span class="mode-desc">Griglia 6x5 a punti con Daily Double.</span></span>
+            <span class="mode-text"><span class="mode-title">Jeopardy</span><span class="mode-desc">Scegli fino a 6 argomenti, con Daily Double.</span></span>
+            <span class="mode-action">Gioca</span>
+          </span>
+        </button>
+
+        <button type="button" class="mode-card rarity-music stagger-item" style="--i:3" onclick="setupMusic()">
+          <span class="mode-top"><span class="mode-badge">Nuovo</span><span class="mode-num">04</span></span>
+          <span class="mode-center"><span class="mode-mark mark-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
+          <span class="mode-footer">
+            <span class="mode-text"><span class="mode-title">Music Challenge</span><span class="mode-desc">Rap, trap, pop e underground con anteprime audio.</span></span>
             <span class="mode-action">Gioca</span>
           </span>
         </button>
       </div>
 
-      <div class="settings-bar stagger-item" style="--i:3">
+      <div class="settings-bar stagger-item" style="--i:4">
         <div class="setting-control">
           <span class="setting-label">Timer</span>
           <div class="custom-select">
@@ -153,6 +158,7 @@
           <span class="q-player-name" id="q-player-name">Giocatore</span>
           <span class="q-score-box"><strong id="q-score">0</strong><small>PT</small></span>
           <span class="combo-chip hidden" id="q-combo">x1.5</span>
+          <span class="lives hidden" id="q-lives"></span>
         </div>
         <div class="timer-ring" id="q-timer-wrap">
           <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -171,6 +177,12 @@
         <figure id="q-media" class="question-media loading">
           <div class="media-skeleton"></div>
           <div class="media-fallback" id="q-fallback"></div>
+          <div class="music-visual" id="q-music">
+            <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="music-pack" id="q-music-pack"></span>
+            <button type="button" class="play-btn hidden" id="q-play" onclick="toggleSongPreview()">Ascolta</button>
+            <span class="music-status" id="q-music-status"></span>
+          </div>
           <img id="q-img" alt="" decoding="async">
           <figcaption id="q-credit" class="media-credit hidden"></figcaption>
         </figure>
@@ -189,7 +201,7 @@
     <!-- 6. RISULTATI -->
     <main id="result-screen" class="screen">
       <div class="result-hero">
-        <div class="result-trophy" id="result-trophy">🏆</div>
+        <div class="result-trophy" id="result-trophy">#1</div>
         <h1 id="result-title" class="section-title">Partita conclusa</h1>
       </div>
       <div id="result-details" class="result-details"></div>
@@ -234,6 +246,7 @@
   </div>
 
   <script src="domande.js"></script>
+  <script src="musica.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
