@@ -2,140 +2,108 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NEXUS ARENA // TRIVIA OS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2a7de6">
+  <title>NEXUS ARENA // TRIVIA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="bg-rays" aria-hidden="true"></div>
+  <div class="bg-stripes" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div id="screen-flash" class="screen-flash" aria-hidden="true"></div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
   <div class="app-container">
-    <!-- TOP HUD ORIGINALE -->
-    <header>
-      <div class="brand" onclick="navigateTo('menu-screen', 0)">
+    <!-- HUD SUPERIORE -->
+    <header class="topbar">
+      <button class="brand" type="button" onclick="goHome()" aria-label="Torna al menu">
         <span class="brand-core"></span>
         <span class="brand-name">NEXUS ARENA</span>
-        <span class="brand-tag">TRIVIA OS</span>
-      </div>
+        <span class="brand-tag">TRIVIA</span>
+      </button>
       <div class="header-actions">
         <span class="hud-pill">USATE <strong id="hud-used">0</strong></span>
-        <span class="hud-pill">VITTORIE <strong id="hud-wins">0</strong></span>
-        <button class="btn-secondary btn-sm" onclick="openStatsModal()">Albo &amp; Cicli</button>
-        <button class="btn-secondary btn-sm" onclick="openSyncModal()">Sync PC/Tel</button>
+        <span class="hud-pill hud-gold">VITTORIE <strong id="hud-wins">0</strong></span>
+        <button class="icon-btn" id="sound-btn" type="button" onclick="toggleSound()" aria-label="Audio on/off">🔊</button>
       </div>
     </header>
 
-    <!-- BARRA SCHEDE ANIMATA -->
+    <!-- SCHEDE -->
     <nav class="subnav" aria-label="Navigazione principale">
       <div class="nav-indicator" id="nav-indicator"></div>
-      <button class="nav-tab active" data-tab="0" onclick="navigateTo('menu-screen', 0)">Modalita</button>
-      <button class="nav-tab" data-tab="1" onclick="openStatsModal()">Cicli &amp; Albo</button>
-      <button class="nav-tab" data-tab="2" onclick="openSyncModal()">Sync Dispositivi</button>
+      <button class="nav-tab active" type="button" onclick="navigateTo('menu-screen', 0)">Modalità</button>
+      <button class="nav-tab" type="button" onclick="openStatsModal()">Albo &amp; Cicli</button>
+      <button class="nav-tab" type="button" onclick="openSyncModal()">Sync</button>
     </nav>
 
-    <!-- SCHERMATA 1: MENU PRINCIPALE -->
+    <!-- 1. MENU -->
     <main id="menu-screen" class="screen active">
       <div class="hero">
-        <h1>Seleziona la sfida</h1>
-        <p class="subtitle">Motore a cicli anti-ripetizione &bull; Ottimizzato per schermo condiviso e mobile</p>
+        <h1>Scegli la tua <span>sfida</span></h1>
+        <p class="subtitle">Domande e risposte rimescolate a ogni partita &bull; Combo, bonus rapidità e power-up</p>
       </div>
 
       <div class="modes-grid">
-        <div class="mode-card stagger-item" style="--i:0" onclick="setupSingle()">
-          <div class="mode-top">
-            <span class="mode-badge">SOLO / VELOCE</span>
-            <span class="mode-num">01</span>
-          </div>
-          <div class="mode-center">
-            <div class="mode-mark">1P</div>
-            <div class="mode-divider"></div>
-          </div>
-          <div class="mode-footer">
-            <div>
-              <h2>Singolo</h2>
-              <p>Sfida a punti su uno o piu argomenti con bonus rapidita.</p>
-            </div>
-            <span class="mode-action">AVVIA</span>
-          </div>
-        </div>
+        <button type="button" class="mode-card rarity-rare stagger-item" style="--i:0" onclick="setupSingle()">
+          <span class="mode-top"><span class="mode-badge">Solo</span><span class="mode-num">01</span></span>
+          <span class="mode-center"><span class="mode-mark">1P</span></span>
+          <span class="mode-footer">
+            <span class="mode-text"><span class="mode-title">Singolo</span><span class="mode-desc">Difficoltà crescente, combo e power-up.</span></span>
+            <span class="mode-action">Gioca</span>
+          </span>
+        </button>
 
-        <div class="mode-card stagger-item" style="--i:1" onclick="setupTournament()">
-          <div class="mode-top">
-            <span class="mode-badge">ELIMINAZIONE</span>
-            <span class="mode-num">02</span>
-          </div>
-          <div class="mode-center">
-            <div class="mode-mark">
-              <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/>
-                <path d="M6 6H4a2 2 0 0 0 2 2M18 6h2a2 2 0 0 1-2 2"/>
-                <path d="M12 14v5M8 21h8"/>
-              </svg>
-            </div>
-            <div class="mode-divider"></div>
-          </div>
-          <div class="mode-footer">
-            <div>
-              <h2>Torneo</h2>
-              <p>Tabellone diretto tra 2, 4 o 8 giocatori con spareggio.</p>
-            </div>
-            <span class="mode-action">AVVIA</span>
-          </div>
-        </div>
+        <button type="button" class="mode-card rarity-legend stagger-item" style="--i:1" onclick="setupTournament()">
+          <span class="mode-top"><span class="mode-badge">Eliminazione</span><span class="mode-num">02</span></span>
+          <span class="mode-center"><span class="mode-mark">
+            <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v4a6 6 0 0 1-12 0V4z"/><path d="M6 6H4a2 2 0 0 0 2 2M18 6h2a2 2 0 0 1-2 2"/><path d="M12 14v5M8 21h8"/></svg>
+          </span></span>
+          <span class="mode-footer">
+            <span class="mode-text"><span class="mode-title">Torneo</span><span class="mode-desc">Tabellone da 2, 4 o 8 con morte improvvisa.</span></span>
+            <span class="mode-action">Gioca</span>
+          </span>
+        </button>
 
-        <div class="mode-card stagger-item" style="--i:2" onclick="setupJeopardy()">
-          <div class="mode-top">
-            <span class="mode-badge">GRIGLIA 6x5</span>
-            <span class="mode-num">03</span>
-          </div>
-          <div class="mode-center">
-            <div class="mode-mark">
-              <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="2"/>
-                <path d="M3 10h18M9 4v16M15 4v16"/>
-              </svg>
-            </div>
-            <div class="mode-divider"></div>
-          </div>
-          <div class="mode-footer">
-            <div>
-              <h2>Jeopardy</h2>
-              <p>Tabellone strategico a punti con caselle Daily Double.</p>
-            </div>
-            <span class="mode-action">AVVIA</span>
-          </div>
-        </div>
+        <button type="button" class="mode-card rarity-epic stagger-item" style="--i:2" onclick="setupJeopardy()">
+          <span class="mode-top"><span class="mode-badge">Squadre</span><span class="mode-num">03</span></span>
+          <span class="mode-center"><span class="mode-mark">
+            <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>
+          </span></span>
+          <span class="mode-footer">
+            <span class="mode-text"><span class="mode-title">Jeopardy</span><span class="mode-desc">Griglia 6x5 a punti con Daily Double.</span></span>
+            <span class="mode-action">Gioca</span>
+          </span>
+        </button>
       </div>
 
-      <!-- BARRA OPZIONI CON DROPDOWN CUSTOM ANIMATI -->
-      <div class="settings-bar">
+      <div class="settings-bar stagger-item" style="--i:3">
         <div class="setting-control">
-          <span class="setting-label">Timer Domanda</span>
-          <div class="custom-select" data-target="timer-setting">
+          <span class="setting-label">Timer</span>
+          <div class="custom-select">
             <input type="hidden" id="timer-setting" value="20">
-            <button type="button" class="select-trigger">
-              <span class="select-value">20 secondi</span>
-              <svg class="select-arrow" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
+            <button type="button" class="select-trigger"><span class="select-value">20 secondi</span><svg class="select-arrow" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="select-menu">
+              <div class="select-option" data-value="10">10 secondi</div>
               <div class="select-option" data-value="15">15 secondi</div>
               <div class="select-option selected" data-value="20">20 secondi</div>
               <div class="select-option" data-value="30">30 secondi</div>
-              <div class="select-option" data-value="45">45 secondi</div>
               <div class="select-option" data-value="0">Nessun timer</div>
             </div>
           </div>
         </div>
-
         <div class="setting-control">
-          <span class="setting-label">Domande per Round</span>
-          <div class="custom-select" data-target="rounds-setting">
-            <input type="hidden" id="rounds-setting" value="5">
-            <button type="button" class="select-trigger">
-              <span class="select-value">5 domande</span>
-              <svg class="select-arrow" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
+          <span class="setting-label">Domande (Singolo/Torneo)</span>
+          <div class="custom-select">
+            <input type="hidden" id="rounds-setting" value="10">
+            <button type="button" class="select-trigger"><span class="select-value">10 domande</span><svg class="select-arrow" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
             <div class="select-menu">
-              <div class="select-option selected" data-value="5">5 domande</div>
-              <div class="select-option" data-value="10">10 domande</div>
+              <div class="select-option" data-value="5">5 domande</div>
+              <div class="select-option selected" data-value="10">10 domande</div>
               <div class="select-option" data-value="15">15 domande</div>
               <div class="select-option" data-value="20">20 domande</div>
             </div>
@@ -144,99 +112,123 @@
       </div>
     </main>
 
-    <!-- SCHERMATA 2: SETUP GIOCATORI / ARGOMENTI -->
+    <!-- 2. SETUP -->
     <main id="setup-screen" class="screen">
-      <h2 id="setup-title" class="section-title">Configura Partita</h2>
+      <h2 id="setup-title" class="section-title">Configura partita</h2>
       <div id="setup-content"></div>
       <div class="actions-row">
-        <button class="btn-secondary" onclick="navigateTo('menu-screen', 0)">Indietro</button>
-        <button id="start-game-btn" class="btn-primary">Inizia Partita</button>
+        <button class="btn-secondary" type="button" onclick="navigateTo('menu-screen', 0)">Indietro</button>
+        <button id="start-game-btn" class="btn-primary" type="button">Inizia partita</button>
       </div>
     </main>
 
-    <!-- SCHERMATA 3: TABELLONE JEOPARDY -->
+    <!-- 3. JEOPARDY -->
     <main id="jeopardy-screen" class="screen">
       <div class="scoreboard" id="jeopardy-scoreboard"></div>
       <div class="jeopardy-info">
-        <div>Turno attivo: <strong id="jeopardy-current-player"></strong></div>
-        <button class="btn-secondary btn-sm" onclick="endJeopardyEarly()">Termina Partita</button>
+        <div>Tocca a: <strong id="jeopardy-current-player"></strong></div>
+        <button class="btn-secondary btn-sm" type="button" id="jeo-end-btn" onclick="endJeopardyEarly()">Termina</button>
       </div>
-      <div class="jeopardy-grid" id="jeopardy-grid"></div>
+      <div class="jeopardy-scroll"><div class="jeopardy-grid" id="jeopardy-grid"></div></div>
     </main>
 
-    <!-- SCHERMATA 4: TABELLONE TORNEO -->
+    <!-- 4. TORNEO -->
     <main id="tournament-screen" class="screen">
-      <h2 class="section-title">Tabellone Torneo</h2>
+      <h2 class="section-title">Tabellone torneo</h2>
       <div id="bracket-container" class="bracket-container"></div>
       <div class="actions-row">
-        <button class="btn-secondary" onclick="navigateTo('menu-screen', 0)">Abbandona Torneo</button>
-        <button id="next-match-btn" class="btn-primary">Gioca Prossimo Match</button>
+        <button class="btn-secondary" type="button" onclick="goHome()">Abbandona</button>
+        <button id="next-match-btn" class="btn-primary" type="button">Gioca il match</button>
       </div>
     </main>
 
-    <!-- SCHERMATA 5: DOMANDA ATTIVA -->
+    <!-- 5. DOMANDA -->
     <main id="question-screen" class="screen">
-      <div class="question-header">
-        <span class="badge" id="q-category">Categoria</span>
-        <span class="badge badge-points" id="q-points">100 pt</span>
-        <span class="timer-box" id="q-timer">20</span>
-      </div>
-
-      <div id="q-double-banner" class="double-banner hidden">DAILY DOUBLE &bull; PUNTI RADDOPPIATI</div>
-
-      <div class="question-card">
-        <div id="q-media" class="question-media hidden">
-          <img id="q-img" src="" alt="Immagine domanda">
+      <div class="q-topbar">
+        <div class="q-meta">
+          <span class="chip chip-cat" id="q-category">Categoria</span>
+          <span class="chip chip-points" id="q-points">100 PT</span>
         </div>
-        <h2 id="q-text">Testo della domanda...</h2>
+        <div class="q-player">
+          <span class="q-player-name" id="q-player-name">Giocatore</span>
+          <span class="q-score-box"><strong id="q-score">0</strong><small>PT</small></span>
+          <span class="combo-chip hidden" id="q-combo">x1.5</span>
+        </div>
+        <div class="timer-ring" id="q-timer-wrap">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="ring-bg" cx="24" cy="24" r="20"/>
+            <circle class="ring-fg" id="q-timer-ring" cx="24" cy="24" r="20"/>
+          </svg>
+          <span id="q-timer">20</span>
+        </div>
+      </div>
+      <div class="q-progress" id="q-progress"><div class="q-progress-bar" id="q-progress-bar"></div><span id="q-progress-label"></span></div>
+
+      <section class="question-stage" id="question-stage">
+        <div id="q-double-banner" class="double-banner hidden">Daily Double &bull; Punti x2</div>
+        <h2 id="q-text" class="q-text">Testo della domanda</h2>
+
+        <figure id="q-media" class="question-media loading">
+          <div class="media-skeleton"></div>
+          <div class="media-fallback" id="q-fallback"></div>
+          <img id="q-img" alt="" decoding="async">
+          <figcaption id="q-credit" class="media-credit hidden"></figcaption>
+        </figure>
+
         <div id="q-options" class="options-grid"></div>
 
-        <!-- Per domande aperte / arbitro -->
-        <div id="q-open-controls" class="open-controls hidden">
-          <button class="btn-secondary" onclick="revealOpenAnswer()">Mostra Risposta</button>
-          <p id="q-open-answer" class="open-answer hidden"></p>
-          <div class="judge-buttons hidden" id="judge-buttons">
-            <button class="btn-success" onclick="handleAnswer(true)">Risposta Esatta</button>
-            <button class="btn-danger" onclick="handleAnswer(false)">Risposta Errata</button>
-          </div>
+        <div id="q-powerups" class="powerups hidden">
+          <button class="power-btn" type="button" id="pw-fifty" onclick="usePowerFifty()"><span>50/50</span></button>
+          <button class="power-btn" type="button" id="pw-time" onclick="usePowerTime()"><span>+10s</span></button>
         </div>
-      </div>
 
-      <div id="q-feedback" class="feedback-box hidden"></div>
+        <div id="q-feedback" class="feedback-panel hidden"></div>
+      </section>
     </main>
 
-    <!-- SCHERMATA 6: RISULTATI FINALI -->
+    <!-- 6. RISULTATI -->
     <main id="result-screen" class="screen">
-      <h1 id="result-title" class="section-title">Partita Conclusa</h1>
+      <div class="result-hero">
+        <div class="result-trophy" id="result-trophy">🏆</div>
+        <h1 id="result-title" class="section-title">Partita conclusa</h1>
+      </div>
       <div id="result-details" class="result-details"></div>
       <div class="actions-row">
-        <button class="btn-primary" onclick="navigateTo('menu-screen', 0)">Torna al Menu</button>
+        <button class="btn-secondary" type="button" id="result-again-btn">Rigioca</button>
+        <button class="btn-primary" type="button" onclick="goHome()">Torna al menu</button>
       </div>
     </main>
   </div>
 
-  <!-- MODALE SYNC (EXPORT/IMPORT) -->
+  <!-- OVERLAY VS / DAILY DOUBLE -->
+  <div id="overlay" class="overlay hidden" aria-hidden="true">
+    <div class="overlay-side left" id="ov-left"></div>
+    <div class="overlay-center" id="ov-center">VS</div>
+    <div class="overlay-side right" id="ov-right"></div>
+  </div>
+
+  <!-- MODALE SYNC -->
   <div id="sync-modal" class="modal" onclick="handleBackdropClick(event, 'sync-modal')">
     <div class="modal-box">
       <h3>Sincronizza PC / Telefono</h3>
-      <p>Copia questo codice e incollalo su un altro dispositivo per sincronizzare domande usate e Albo d'Oro.</p>
+      <p>Copia questo codice e incollalo sull'altro dispositivo per portare domande usate, record e Albo d'Oro.</p>
       <textarea id="sync-data" rows="4" placeholder="Incolla qui il codice di backup..."></textarea>
       <div class="actions-row">
-        <button class="btn-primary" onclick="exportProgress()">Copia Backup</button>
-        <button class="btn-success" onclick="importProgress()">Importa Codice</button>
-        <button class="btn-secondary" onclick="closeModals()">Chiudi</button>
+        <button class="btn-primary btn-sm" type="button" onclick="exportProgress()">Copia backup</button>
+        <button class="btn-success btn-sm" type="button" onclick="importProgress()">Importa codice</button>
+        <button class="btn-secondary btn-sm" type="button" onclick="closeModals()">Chiudi</button>
       </div>
     </div>
   </div>
 
-  <!-- MODALE STATISTICHE E CICLI -->
+  <!-- MODALE STATISTICHE -->
   <div id="stats-modal" class="modal" onclick="handleBackdropClick(event, 'stats-modal')">
     <div class="modal-box">
-      <h3>Albo d'Oro &amp; Stato Cicli</h3>
+      <h3>Albo d'Oro &amp; Cicli</h3>
       <div id="stats-content"></div>
       <div class="actions-row">
-        <button class="btn-danger btn-sm" onclick="resetHistory()">Azzera Cronologia Domande</button>
-        <button class="btn-secondary" onclick="closeModals()">Chiudi</button>
+        <button class="btn-danger btn-sm" type="button" id="reset-history-btn" onclick="resetHistory()">Azzera domande usate</button>
+        <button class="btn-secondary btn-sm" type="button" onclick="closeModals()">Chiudi</button>
       </div>
     </div>
   </div>
