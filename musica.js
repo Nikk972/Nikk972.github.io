@@ -136,7 +136,7 @@ const MUSIC_DATA = [
     questions: [
       { id: "pit01", diff: 100, q: "Chi ha vinto Sanremo 2024 con «La noia»?", options: ["Angelina Mango", "Annalisa", "Geolier", "Loredana Bertè"], audio: ["Angelina Mango", "La noia"] },
       { id: "pit02", diff: 100, q: "Chi ha vinto Sanremo 2023 con «Due vite»?", options: ["Marco Mengoni", "Ultimo", "Lazza", "Tananai"], audio: ["Marco Mengoni", "Due vite"] },
-      { id: "pit03", diff: 100, q: "Con quale canzone Laura Pausini vinse tra le Nuove Proposte di Sanremo 1993?", options: ["La solitudine", "Strani amori", "Non c'è", "Incancellabile"], audio: ["Laura Pausini", "Strani amori"] },
+      { id: "pit03", diff: 100, q: "Con quale canzone Laura Pausini vinse tra le Nuove Proposte di Sanremo 1993?", options: ["La solitudine", "Strani amori", "Non c'è", "Incancellabile"], audio: ["Laura Pausini", "Tra te e il mare"] },
       { id: "pit04", diff: 100, q: "Chi canta «Mon amour» (2023)?", options: ["Annalisa", "Elodie", "Emma", "Baby K"], audio: ["Annalisa", "Mon amour"] },
       { id: "pit05", diff: 100, q: "Chi canta «Tuta gold»?", options: ["Mahmood", "Blanco", "Irama", "Tananai"], audio: ["Mahmood", "Tuta gold"] },
       { id: "pit06", diff: 200, q: "Insieme a chi Mahmood ha vinto Sanremo 2022 con «Brividi»?", options: ["Blanco", "Sangiovanni", "Irama", "Rkomi"], audio: ["Mahmood", "Brividi"] },
@@ -152,7 +152,7 @@ const MUSIC_DATA = [
       { id: "pit16", diff: 400, q: "Chi ha scritto «La donna cannone»?", options: ["Francesco De Gregori", "Lucio Dalla", "Fabrizio De André", "Antonello Venditti"], audio: ["Francesco De Gregori", "La donna cannone"] },
       { id: "pit17", diff: 400, q: "In quale città è nata Elodie?", options: ["Roma", "Milano", "Napoli", "Torino"], audio: ["Elodie", "Andromeda"] },
       { id: "pit18", diff: 400, q: "Chi canta «Una vita in vacanza» (2018)?", options: ["Lo Stato Sociale", "Thegiornalisti", "The Kolors", "Ex-Otago"], audio: ["Lo Stato Sociale", "Una vita in vacanza"] },
-      { id: "pit19", diff: 400, q: "Con quale brano Marco Mengoni vinse Sanremo 2013?", options: ["L'essenziale", "Due vite", "Guerriero", "Esseri umani"], audio: ["Marco Mengoni", "Guerriero"] },
+      { id: "pit19", diff: 400, q: "Con quale brano Marco Mengoni vinse Sanremo 2013?", options: ["L'essenziale", "Due vite", "Guerriero", "Esseri umani"], audio: ["Marco Mengoni", "Pronto a correre"] },
       { id: "pit20", diff: 400, q: "Chi ha scritto «Caruso» (1986)?", options: ["Lucio Dalla", "Gino Paoli", "Pino Daniele", "Francesco De Gregori"], audio: ["Lucio Dalla", "Caruso"] },
       { id: "pit21", diff: 500, q: "In che anno «Nel blu dipinto di blu» vinse Sanremo?", options: ["1958", "1962", "1955", "1966"], audio: ["Domenico Modugno", "Nel blu dipinto di blu"] },
       { id: "pit22", diff: 500, q: "Chi ha scritto «Il cielo in una stanza»?", options: ["Gino Paoli", "Luigi Tenco", "Bruno Lauzi", "Umberto Bindi"], audio: ["Mina", "Il cielo in una stanza"] },
@@ -187,7 +187,7 @@ const MUSIC_DATA = [
       { id: "und21", diff: 500, q: "Quale rapper underground di Brownsville è stato capitano dei vigili del fuoco di New York?", options: ["Ka", "Roc Marciano", "Billy Woods", "Mach-Hommy"], audio: ["Ka", ""] },
       { id: "und22", diff: 500, q: "Chi comprò nel 2015 l'unica copia dell'album del Wu-Tang «Once Upon a Time in Shaolin»?", options: ["Martin Shkreli", "Elon Musk", "Drake", "Jeff Bezos"], audio: ["Wu-Tang Clan", "Triumph"] },
       { id: "und23", diff: 500, q: "Come si chiamava il gruppo di MF DOOM prima della carriera solista?", options: ["KMD", "Company Flow", "Black Moon", "Organized Konfusion"], audio: ["MF DOOM", "Hey!"] },
-      { id: "und24", diff: 500, q: "Quale gruppo era formato da El-P, Bigg Jus e Mr. Len?", options: ["Company Flow", "Cannibal Ox", "Anti-Pop Consortium", "Dälek"], audio: ["Run the Jewels", "Close Your Eyes (And Count to F**k)"] },
+      { id: "und24", diff: 500, q: "Quale gruppo era formato da El-P, Bigg Jus e Mr. Len?", options: ["Company Flow", "Cannibal Ox", "Anti-Pop Consortium", "Dälek"], audio: ["Company Flow", ""] },
       { id: "und25", diff: 500, q: "Di quale città era Joe Cassano, pioniere del rap italiano scomparso nel 1999?", options: ["Bologna", "Milano", "Torino", "Roma"], audio: ["Joe Cassano", ""] }
     ]
   }
