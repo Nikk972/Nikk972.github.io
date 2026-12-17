@@ -45,7 +45,7 @@
     <main id="menu-screen" class="screen active">
       <div class="hero">
         <h1>Scegli la tua <span>sfida</span></h1>
-        <p class="subtitle" id="hero-subtitle">Domande rimescolate a ogni partita. Classica, Survival e Blitz, combo e power-up.</p>
+        <p class="subtitle" id="hero-subtitle"></p>
       </div>
 
       <div class="modes-grid">
@@ -53,7 +53,7 @@
           <span class="mode-top"><span class="mode-badge">Solo</span><span class="mode-num">01</span></span>
           <span class="mode-center"><span class="mode-mark">1P</span></span>
           <span class="mode-footer">
-            <span class="mode-text"><span class="mode-title">Singolo</span><span class="mode-desc">Classica, Survival o Blitz su 13 argomenti.</span></span>
+            <span class="mode-text"><span class="mode-title">Singolo</span><span class="mode-desc">Classica, Survival, Blitz</span></span>
             <span class="mode-action">Gioca</span>
           </span>
         </button>
@@ -62,7 +62,7 @@
           <span class="mode-top"><span class="mode-badge">Eliminazione</span><span class="mode-num">02</span></span>
           <span class="mode-center"><span class="mode-mark">VS</span></span>
           <span class="mode-footer">
-            <span class="mode-text"><span class="mode-title">Torneo</span><span class="mode-desc">Tabellone da 2, 4 o 8 con morte improvvisa.</span></span>
+            <span class="mode-text"><span class="mode-title">Torneo</span><span class="mode-desc">2, 4 o 8 giocatori</span></span>
             <span class="mode-action">Gioca</span>
           </span>
         </button>
@@ -71,7 +71,7 @@
           <span class="mode-top"><span class="mode-badge">Squadre</span><span class="mode-num">03</span></span>
           <span class="mode-center"><span class="mode-mark">6x5</span></span>
           <span class="mode-footer">
-            <span class="mode-text"><span class="mode-title">Jeopardy</span><span class="mode-desc">Scegli fino a 6 argomenti su 13, con Daily Double.</span></span>
+            <span class="mode-text"><span class="mode-title">Jeopardy</span><span class="mode-desc">Fino a 6 argomenti</span></span>
             <span class="mode-action">Gioca</span>
           </span>
         </button>
@@ -80,7 +80,7 @@
           <span class="mode-top"><span class="mode-badge">Nuovo</span><span class="mode-num">04</span></span>
           <span class="mode-center"><span class="mode-mark mark-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
           <span class="mode-footer">
-            <span class="mode-text"><span class="mode-title">Music Challenge</span><span class="mode-desc">Rap, trap, pop e underground con anteprime audio.</span></span>
+            <span class="mode-text"><span class="mode-title">Music Challenge</span><span class="mode-desc">Rap, trap, pop, underground</span></span>
             <span class="mode-action">Gioca</span>
           </span>
         </button>
@@ -235,7 +235,7 @@
           <span>Giochi come <strong id="lb-player-name">?</strong></span>
           <button type="button" class="chip-btn" onclick="openNameModal(true)">Cambia nome</button>
         </div>
-        <details class="cycles-box"><summary>Cicli anti-ripetizione</summary>
+        <details class="cycles-box"><summary>Domande usate</summary>
           <ul class="stats-list" id="lb-cycles"></ul>
           <div class="actions-row"><button class="btn-danger btn-sm" type="button" id="reset-history-btn" onclick="resetHistory()">Azzera domande</button></div>
         </details>
@@ -271,15 +271,19 @@
     <div class="modal-box">
       <div class="name-badge" id="name-badge">Nuovo giocatore</div>
       <h3 id="name-title">Come ti chiami?</h3>
-      <p id="name-text">Il nome compare nelle classifiche e nell'Albo d'Oro. Puoi cambiarlo quando vuoi da «Classifiche».</p>
-      <input type="text" id="name-input" maxlength="20" placeholder="Il tuo nome da battaglia" autocomplete="nickname">
+      <p id="name-text" class="hidden"></p>
+      <input type="text" id="name-input" maxlength="20" placeholder="Username" autocomplete="nickname">
       <div id="secret-wrap" class="secret-wrap hidden">
-        <input type="password" id="secret-input" maxlength="64" placeholder="Parola segreta" autocomplete="off">
-        <small>Solo per il gioco: non usare una password vera. Ricordatela, serve per giocare come te da un altro dispositivo.</small>
+        <input type="password" id="secret-input" maxlength="64" placeholder="Password" autocomplete="off">
+        <small>NB: serve per mantenere i progressi di gioco (inserisci username e password in un altro dispositivo per proseguire)</small>
       </div>
       <div class="actions-row">
         <button class="btn-secondary btn-sm hidden" type="button" id="name-close-btn" onclick="document.getElementById('name-modal').classList.remove('open')">Annulla</button>
         <button class="btn-primary" type="button" id="name-ok-btn" onclick="confirmName()">Entra in arena</button>
+      </div>
+      <div class="guest-row">
+        <button class="btn-secondary btn-sm" type="button" id="guest-btn" onclick="enterAsGuest()">Entra come ospite</button>
+        <small>Progressi non salvati</small>
       </div>
     </div>
   </div>
@@ -288,7 +292,7 @@
   <div id="sync-modal" class="modal" onclick="handleBackdropClick(event, 'sync-modal')">
     <div class="modal-box">
       <h3>Sincronizza PC / Telefono</h3>
-      <p>Copia questo codice e incollalo sull'altro dispositivo per portare domande usate, record e Albo d'Oro.</p>
+      <p>Copia il codice e incollalo sull'altro dispositivo.</p>
       <textarea id="sync-data" rows="4" placeholder="Incolla qui il codice di backup..."></textarea>
       <div class="actions-row">
         <button class="btn-primary btn-sm" type="button" onclick="exportProgress()">Copia backup</button>
