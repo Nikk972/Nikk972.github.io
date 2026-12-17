@@ -18,14 +18,39 @@ function shuffle(arr) {
   return a;
 }
 const randItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
+// Estrazione casuale che non ripete subito l'ultimo valore per la stessa chiave
+const lastPicks = {};
+function pickNoRepeat(key, arr) {
+  if (arr.length < 2) return arr[0];
+  let v, tries = 0;
+  do { v = randItem(arr); tries++; } while (v === lastPicks[key] && tries < 10);
+  lastPicks[key] = v;
+  return v;
+}
+// Riordina evitando due domande di fila della stessa categoria (se possibile)
+function spreadCategories(list) {
+  const out = [];
+  const rest = [...list];
+  while (rest.length) {
+    const prev = out.length ? out[out.length - 1].category : null;
+    let idx = rest.findIndex((q) => q.category !== prev && q.diff === rest[0].diff);
+    if (idx < 0) idx = 0;
+    out.push(rest.splice(idx, 1)[0]);
+  }
+  return out;
+}
 
 // ---------- SALVATAGGIO ----------
 const STORAGE_KEY = "nexus_arena_save_v1";
 const MUSIC = typeof MUSIC_DATA !== "undefined" ? MUSIC_DATA : [];
 const ALL_IDS = new Set([...QUIZ_DATA, ...MUSIC].flatMap((c) => c.questions.map((q) => q.id)));
 
+const DATA_VERSION = 2;
 function defaultSave() {
-  return { usedIds: [], cycles: {}, hallOfFame: {}, bestSingle: 0, records: {}, sound: false };
+  return {
+    usedIds: [], cycles: {}, hallOfFame: {}, bestSingle: 0, records: {}, sound: false,
+    dataVersion: DATA_VERSION, playerName: "", volume: 0.5, recent: [], leaderboard: {},
+  };
 }
 function normalizeSave(d) {
   const s = Object.assign(defaultSave(), d || {});
@@ -33,6 +58,16 @@ function normalizeSave(d) {
   if (typeof s.cycles !== "object" || !s.cycles) s.cycles = {};
   if (typeof s.hallOfFame !== "object" || !s.hallOfFame) s.hallOfFame = {};
   if (typeof s.records !== "object" || !s.records) s.records = {};
+  if (typeof s.leaderboard !== "object" || !s.leaderboard) s.leaderboard = {};
+  if (!Array.isArray(s.recent)) s.recent = [];
+  s.recent = s.recent.filter((id) => ALL_IDS.has(id));
+  if (typeof s.volume !== "number" || isNaN(s.volume)) s.volume = 0.5;
+  s.volume = Math.min(1, Math.max(0, s.volume));
+  // nuova banca domande: si riparte da zero con i cicli, l'Albo resta
+  if (s.dataVersion !== DATA_VERSION) {
+    s.usedIds = []; s.cycles = {}; s.recent = []; s.dataVersion = DATA_VERSION;
+    if (s.bestSingle && !s.leaderboard.single_classic) s.leaderboard.single_classic = [{ name: s.playerName || "Giocatore", score: s.bestSingle, date: Date.now() }];
+  }
   return s;
 }
 function loadSave() {
@@ -69,7 +104,7 @@ function tone(freq, dur, type = "square", vol = 0.06, when = 0) {
     const g = audioCtx.createGain();
     o.type = type;
     o.frequency.setValueAtTime(freq, t0);
-    g.gain.setValueAtTime(vol, t0);
+    g.gain.setValueAtTime(Math.max(0.0001, vol * saveData.volume * 2), t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g).connect(audioCtx.destination);
     o.start(t0);
@@ -304,56 +339,123 @@ window.nexusCheckImages = async function () {
   return missing;
 };
 
-// ---------- ANTEPRIME AUDIO (Apple Music, 30 secondi) ----------
-const AUDIO_CACHE_KEY = "nexus_audio_cache_v1";
+// ---------- ANTEPRIME AUDIO (Apple Music, poi Deezer) ----------
+const AUDIO_CACHE_KEY = "nexus_audio_cache_v2";
 let audioCache = {};
 try { audioCache = JSON.parse(localStorage.getItem(AUDIO_CACHE_KEY)) || {}; } catch (e) { audioCache = {}; }
+function saveAudioCache() { try { localStorage.setItem(AUDIO_CACHE_KEY, JSON.stringify(audioCache)); } catch (e) {} }
 const songPlayer = new Audio();
 songPlayer.preload = "auto";
-songPlayer.volume = 0.8;
-let songToken = null;
+songPlayer.volume = saveData.volume;
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+let audioUnlocked = false;
+// Su iPhone/Android l'audio va "sbloccato" con un primo tocco
+document.addEventListener("pointerdown", () => {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  try {
+    if (!songPlayer.src) {
+      songPlayer.src = SILENT_WAV;
+      const p = songPlayer.play();
+      if (p && p.catch) p.then(() => songPlayer.pause()).catch(() => {});
+    }
+  } catch (e) {}
+}, { once: false, passive: true });
 
-function lookupSong(term) {
+const normTxt = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const DAY = 86400000;
+
+function jsonp(url, timeout = 6000) {
   return new Promise((resolve) => {
-    if (term in audioCache) return resolve(audioCache[term]);
-    const cb = "nexusSong_" + Math.random().toString(36).slice(2);
+    const cb = "nexusCb_" + Math.random().toString(36).slice(2);
     const script = document.createElement("script");
-    const done = (val, cache) => {
-      clearTimeout(timer);
-      delete window[cb];
-      script.remove();
-      if (cache) { audioCache[term] = val; try { localStorage.setItem(AUDIO_CACHE_KEY, JSON.stringify(audioCache)); } catch (e) {} }
-      resolve(val);
-    };
-    const timer = setTimeout(() => done(null, false), 6000);
-    window[cb] = (data) => {
-      const r = (data && data.results || []).find((x) => x.previewUrl);
-      done(r ? { url: r.previewUrl, link: r.trackViewUrl || null } : null, true);
-    };
-    script.onerror = () => done(null, false);
-    script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=music&entity=song&limit=5&country=IT&callback=${cb}`;
+    const done = (val) => { clearTimeout(timer); delete window[cb]; script.remove(); resolve(val); };
+    const timer = setTimeout(() => done(null), timeout);
+    window[cb] = (data) => done(data);
+    script.onerror = () => done(null);
+    script.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
     document.head.appendChild(script);
   });
 }
+
+// Sceglie il brano giusto: stesso artista, titolo che combacia, mai un titolo che sia una risposta
+function chooseTrack(list, artist, title, avoid, getA, getT, getU) {
+  const na = normTxt(artist), nt = normTxt(title);
+  const ok = list.filter((r) => {
+    if (!getU(r)) return false;
+    const ra = normTxt(getA(r));
+    if (!(ra.includes(na) || na.includes(ra))) return false;
+    const rt = normTxt(getT(r));
+    return !avoid.some((a) => a && a.length > 2 && rt.includes(a) && !(nt && nt.includes(a)));
+  });
+  if (!ok.length) return null;
+  if (nt) {
+    const exact = ok.find((r) => { const rt = normTxt(getT(r)); return rt === nt || rt.startsWith(nt) || nt.startsWith(rt); });
+    if (exact) return exact;
+    const loose = ok.find((r) => normTxt(getT(r)).includes(nt));
+    return loose || null;
+  }
+  return randItem(ok.slice(0, 8));
+}
+
+async function searchApple(artist, title, avoid, country) {
+  const term = encodeURIComponent((artist + " " + title).trim());
+  const data = await jsonp(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=25&country=${country}`);
+  if (!data || !data.results) return undefined;
+  const r = chooseTrack(data.results, artist, title, avoid, (x) => x.artistName, (x) => x.trackName, (x) => x.previewUrl);
+  return r ? { url: r.previewUrl, link: r.trackViewUrl || null, src: "Apple Music" } : null;
+}
+async function searchDeezer(artist, title, avoid) {
+  const q = title ? `artist:"${artist}" track:"${title}"` : `artist:"${artist}"`;
+  const data = await jsonp(`https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=25&output=jsonp`);
+  if (!data || !data.data) return undefined;
+  const r = chooseTrack(data.data, artist, title, avoid, (x) => x.artist && x.artist.name, (x) => x.title, (x) => x.preview);
+  return r ? { url: r.preview, link: r.link || null, src: "Deezer" } : null;
+}
+
+async function lookupSong(q) {
+  if (!q || !q.audio) return null;
+  const [artist, title = ""] = Array.isArray(q.audio) ? q.audio : [String(q.audio), ""];
+  const key = `${artist}|${title}|${q.id}`;
+  const c = audioCache[key];
+  if (c) {
+    const age = Date.now() - (c.t || 0);
+    const maxAge = c.none ? DAY : c.src === "Deezer" ? DAY / 4 : 30 * DAY;
+    if (age < maxAge) return c.none ? null : c;
+  }
+  const avoid = q.options.map(normTxt);
+  let found = null, reached = false;
+  for (const step of [() => searchApple(artist, title, avoid, "IT"), () => searchApple(artist, title, avoid, "US"), () => searchDeezer(artist, title, avoid)]) {
+    const r = await step();
+    if (r !== undefined) reached = true;
+    if (r) { found = r; break; }
+  }
+  if (found) audioCache[key] = { ...found, t: Date.now() };
+  else if (reached) audioCache[key] = { none: true, t: Date.now() };
+  saveAudioCache();
+  return found;
+}
+function prefetchSong(q) { if (q && q.music && q.audio) lookupSong(q); }
 
 async function prepareSong(q, token) {
   const btn = $("q-play"), status = $("q-music-status");
   btn.classList.add("hidden");
   status.textContent = q.audio ? "Carico l'anteprima..." : "";
   if (!q.audio) return;
-  const song = await lookupSong(q.audio);
+  const song = await lookupSong(q);
   if (!Q || Q.token !== token) return;
-  if (!song) { status.textContent = ""; return; }
+  if (!song) { status.textContent = "Anteprima non disponibile"; return; }
   Q.song = song;
   songPlayer.src = song.url;
+  songPlayer.volume = saveData.volume;
   btn.textContent = "Ascolta";
   btn.classList.remove("hidden");
-  status.textContent = "Anteprima audio";
-  // prova a partire da sola (il browser può chiedere un tocco)
+  status.textContent = `Anteprima ${song.src}`;
   playSong(true);
 }
 function playSong(auto = false) {
   if (!Q || !Q.song) return;
+  if (songPlayer.src !== Q.song.url) songPlayer.src = Q.song.url;
   const p = songPlayer.play();
   if (p && p.then) {
     p.then(() => { $("q-media").classList.add("playing"); $("q-play").textContent = "Stop"; })
@@ -371,6 +473,28 @@ function toggleSongPreview() {
   if (songPlayer.paused) playSong(false); else stopSong();
 }
 songPlayer.addEventListener("ended", stopSong);
+
+// ---------- VOLUME (parte da metà) ----------
+let volSaveTimer = null;
+function setVolume(v) {
+  const vol = Math.min(1, Math.max(0, +v / 100));
+  saveData.volume = vol;
+  songPlayer.volume = vol;
+  document.querySelectorAll(".vol-range").forEach((r) => { if (+r.value !== Math.round(vol * 100)) r.value = Math.round(vol * 100); r.style.setProperty("--fill", `${Math.round(vol * 100)}%`); });
+  document.querySelectorAll(".vol-value").forEach((el) => (el.textContent = `${Math.round(vol * 100)}%`));
+  clearTimeout(volSaveTimer);
+  volSaveTimer = setTimeout(() => persist(), 300);
+}
+function initVolumeControls() {
+  document.querySelectorAll(".vol-range").forEach((r) => {
+    r.value = Math.round(saveData.volume * 100);
+    r.style.setProperty("--fill", `${r.value}%`);
+    if (r.dataset.bound) return;
+    r.dataset.bound = "1";
+    r.addEventListener("input", () => setVolume(r.value));
+  });
+  document.querySelectorAll(".vol-value").forEach((el) => (el.textContent = `${Math.round(saveData.volume * 100)}%`));
+}
 
 // ---------- SELECT PERSONALIZZATI ----------
 function initCustomSelects(root = document) {
@@ -486,13 +610,24 @@ function pickQuestions(cat, { count = 1, diff = null, exclude = new Set() } = {}
   if (pool.length < count) {
     resetCategory(cat);
     pool = cat.questions.filter(match);
+    pool = preferNotRecent(pool, count);
   }
   return shuffle(pool).slice(0, count).map((q) => withMeta(q, cat));
 }
 
-// Una domanda da una categoria a caso, senza ripetere quelle in `exclude`
+// Dopo un nuovo ciclo, tiene per ultime le domande viste da poco
+function preferNotRecent(pool, count) {
+  const recent = new Set(saveData.recent);
+  const fresh = pool.filter((q) => !recent.has(q.id));
+  return fresh.length >= count ? fresh : pool;
+}
+
+// Una domanda da una categoria a caso (mai la stessa categoria due volte di fila)
+let lastRandomCat = null;
 function randomQuestion(exclude = new Set()) {
-  for (const cat of shuffle(QUIZ_DATA)) {
+  const order = shuffle(QUIZ_DATA).sort((a, b) => (a.category === lastRandomCat) - (b.category === lastRandomCat));
+  for (const cat of order) {
+    lastRandomCat = cat.category;
     const q = pickQuestions(cat, { count: 1, exclude })[0];
     if (q) return q;
   }
@@ -500,7 +635,9 @@ function randomQuestion(exclude = new Set()) {
 }
 
 function markQuestionUsed(id) {
-  if (!saveData.usedIds.includes(id)) { saveData.usedIds.push(id); persist(); }
+  if (!saveData.usedIds.includes(id)) saveData.usedIds.push(id);
+  saveData.recent = [id, ...saveData.recent.filter((x) => x !== id)].slice(0, 150);
+  persist();
 }
 function recordWin(name) {
   if (!name) return;
@@ -514,6 +651,8 @@ function recordWin(name) {
 // MOTORE DOMANDA CONDIVISO
 // =========================================================
 let Q = null;           // stato della domanda corrente
+let lastCorrectPos = -1; // la risposta giusta non resta mai nella stessa posizione due volte di fila
+const isMobile = () => window.matchMedia("(max-width: 600px)").matches;
 let timerInterval = null;
 let timeLeft = 0;
 const RING_LEN = 2 * Math.PI * 20;
@@ -530,6 +669,7 @@ function presentQuestion(q, opts) {
   markQuestionUsed(q.id);
   stopSong();
   Q = { q, opts, token: {}, answered: false, continued: false, options: [], imgLoaded: false, song: null };
+  document.body.classList.remove("fb-open");
   renderLives(opts.lives);
 
   $("q-category").textContent = opts.label;
@@ -560,10 +700,17 @@ function presentQuestion(q, opts) {
   const correctIdx = q.answer ?? 0;
   const base = q.options.map((t, i) => ({ t, ok: i === correctIdx }));
   const isTF = q.options.length === 2 && q.options[0] === "Vero";
-  Q.options = isTF ? base : shuffle(base);
+  if (isTF) Q.options = base;
+  else {
+    let opts2, tries = 0;
+    do { opts2 = shuffle(base); tries++; } while (opts2.findIndex((o) => o.ok) === lastCorrectPos && tries < 8);
+    Q.options = opts2;
+  }
+  lastCorrectPos = Q.options.findIndex((o) => o.ok);
 
   const grid = $("q-options");
   grid.classList.toggle("tf", isTF);
+  grid.classList.toggle("short", !isTF && Q.options.every((o) => o.t.length <= 16));
   grid.innerHTML = Q.options.map((o, i) => `
     <button type="button" class="option-btn stagger-item" style="--i:${i + 3}" data-i="${i}">
       <span class="opt-key">${"ABCD"[i] || i + 1}</span><span class="opt-text">${esc(o.t)}</span>
@@ -574,7 +721,7 @@ function presentQuestion(q, opts) {
   if (opts.powerups) {
     pw.classList.remove("hidden");
     $("pw-fifty").disabled = !opts.powerups.fifty || isTF;
-    $("pw-time").disabled = !opts.powerups.time || +$("timer-setting").value === 0;
+    $("pw-time").disabled = !opts.powerups.time || (+$("timer-setting").value === 0 && !opts.blitz);
   } else pw.classList.add("hidden");
 
   $("q-feedback").classList.add("hidden");
@@ -643,6 +790,7 @@ function startTimer() {
   const ring = $("q-timer-ring");
   ring.style.strokeDasharray = RING_LEN;
   $("q-timer-wrap").classList.remove("urgent");
+  if (Q && Q.opts.blitz) return startBlitzTimer();
   if (!setting) {
     timeLeft = 0;
     $("q-timer").textContent = "∞";
@@ -661,6 +809,19 @@ function startTimer() {
     if (timeLeft <= 5 && timeLeft > 0) { $("q-timer-wrap").classList.add("urgent"); SFX.tick(); }
     if (timeLeft <= 0) { stopTimer(); onTimeout(); }
   }, 1000);
+}
+// Blitz: un solo conto alla rovescia per tutta la partita
+function startBlitzTimer() {
+  const b = Q.opts.blitz;
+  Q.timerTotal = b.total;
+  const tick = () => {
+    timeLeft = Math.max(0, Math.ceil((b.end() - Date.now()) / 1000));
+    renderTimer();
+    $("q-timer-wrap").classList.toggle("urgent", timeLeft <= 10 && timeLeft > 0);
+    if (timeLeft <= 0) { stopTimer(); b.onExpire(); }
+  };
+  tick();
+  if (timeLeft > 0) timerInterval = setInterval(tick, 250);
 }
 function stopTimer() {
   clearInterval(timerInterval);
@@ -682,6 +843,7 @@ function usePowerTime() {
   if (!Q || Q.answered || !Q.opts.powerups || !Q.opts.powerups.time || !timerInterval) return;
   Q.opts.powerups.time = false;
   $("pw-time").disabled = true;
+  if (Q.opts.blitz) { Q.opts.blitz.addTime(10000); SFX.coin(); burstFromEl($("q-timer-wrap"), 18); return; }
   timeLeft += 10;
   Q.timerTotal = Math.max(Q.timerTotal, timeLeft);
   $("q-timer-wrap").classList.remove("urgent");
@@ -694,7 +856,7 @@ function usePowerTime() {
 async function selectChoice(i) {
   if (!Q || Q.answered) return;
   Q.answered = true;
-  const tl = timerInterval ? timeLeft : 0;
+  const tl = timerInterval && !Q.opts.blitz ? timeLeft : 0;
   stopTimer();
   const token = Q.token;
   const btns = [...$("q-options").children];
@@ -765,7 +927,10 @@ function resolveAnswer(ok, timeout, originEl, tl) {
 
   const correctText = Q.options.find((o) => o.ok).t;
   const fb = $("q-feedback");
-  const title = ok ? randItem(["Esatta!", "Centro!", "Grande!", "Perfetta!"]) : timeout ? "Tempo scaduto!" : randItem(["Sbagliata!", "Mancata!", "Nooo!"]);
+  const title = ok
+    ? pickNoRepeat("fb-ok", ["Esatta!", "Centro!", "Grande!", "Perfetta!", "Che aura!", "Clutch!", "W!", "Easy!", "Cervellone!"])
+    : timeout ? pickNoRepeat("fb-time", ["Tempo scaduto!", "Troppo lento!", "AFK?"])
+    : pickNoRepeat("fb-ko", ["Sbagliata!", "Mancata!", "Nooo!", "Skill issue", "Quasi!", "Ahia!", "Era facile..."]);
   const deltaTxt = res.delta ? `<div class="fb-answer">${res.delta > 0 ? "+" : ""}${res.delta} punti</div>` : "";
   fb.className = `feedback-panel ${ok ? "good" : "bad"}`;
   fb.innerHTML = `
@@ -775,13 +940,22 @@ function resolveAnswer(ok, timeout, originEl, tl) {
     ${res.lines && res.lines.length ? `<div class="fb-lines">${res.lines.map((l, i) => `<span style="--i:${i}">${esc(l)}</span>`).join("")}</div>` : ""}
     <button type="button" class="btn-primary" id="continue-btn">Continua</button>`;
   $("continue-btn").addEventListener("click", continueAfterQuestion);
-  setTimeout(() => { if (!fb.classList.contains("hidden")) fb.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "nearest" }); }, 250);
+  document.body.classList.add("fb-open");
+  const correctBtn = [...$("q-options").children].find((b, j) => Q.options[j].ok);
+  setTimeout(() => {
+    if (fb.classList.contains("hidden")) return;
+    // su telefono il pannello è fisso in basso: si porta in vista la risposta giusta
+    if (isMobile()) correctBtn && correctBtn.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+    else fb.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "nearest" });
+  }, 250);
+  if (Q.opts.blitz) { const tok = Q.token; setTimeout(() => { if (Q && Q.token === tok) continueAfterQuestion(); }, ok ? 900 : 1500); }
 }
 
 function continueAfterQuestion() {
   if (!Q || !Q.answered || Q.continued) return;   // niente doppi tocchi
   Q.continued = true;
   stopSong();
+  document.body.classList.remove("fb-open");
   SFX.click();
   const next = Q.opts.onContinue;
   next && next();
@@ -805,25 +979,65 @@ document.addEventListener("keydown", (e) => {
 });
 
 // =========================================================
-// 1. SINGOLO
+// 1. SINGOLO e 4. MUSIC CHALLENGE (stesso motore, 3 modalità)
 // =========================================================
 let singleState = {};
+let singleMode = "classic";
+let musicMode = "classic";
+const BLITZ_SECONDS = 60;
+
+const MODE_INFO = {
+  classic: { name: "Classica", desc: () => `${$("rounds-setting").value} domande, difficoltà crescente` },
+  survival: { name: "Survival", desc: () => "3 vite: vai avanti finché resisti" },
+  blitz: { name: "Blitz", desc: () => `${BLITZ_SECONDS} secondi: più risposte giuste che puoi` },
+};
+const modeKey = (music, mode) => `${music ? "music" : "single"}_${mode}`;
+const modeLabel = (key) => {
+  const [kind, mode] = key.split("_");
+  return `${kind === "music" ? "Music" : "Singolo"} · ${MODE_INFO[mode] ? MODE_INFO[mode].name : mode}`;
+};
+
+function defaultName() { return saveData.playerName || localStorage.getItem("nexus_last_name") || "Giocatore 1"; }
+
+function modePickerHtml(current) {
+  return `<div class="mode-pick">${Object.entries(MODE_INFO).map(([k, m], i) => `
+    <button type="button" class="preset-btn stagger-item ${k === current ? "active" : ""}" style="--i:${i}" data-mode="${k}">
+      <span>${m.name}</span><small>${m.desc()}</small>
+    </button>`).join("")}</div>`;
+}
+function bindModePicker(onPick) {
+  document.querySelectorAll(".mode-pick .preset-btn").forEach((b) => b.addEventListener("click", () => {
+    onPick(b.dataset.mode);
+    document.querySelectorAll(".mode-pick .preset-btn").forEach((x) => x.classList.toggle("active", x === b));
+    SFX.click();
+    burstFromEl(b, 16);
+  }));
+}
 
 function setupSingle() {
   SFX.click();
   musicActive = false;
   $("setup-title").textContent = "Partita singola";
+  let last = [];
+  try { last = JSON.parse(localStorage.getItem("nexus_single_cats")) || []; } catch (e) {}
+  const names = QUIZ_DATA.map((c) => c.category);
+  last = last.filter((n) => names.includes(n));
+  const initial = last.length ? last : names;
   const cats = QUIZ_DATA.map((c, idx) => `
-    <label class="cat-tile stagger-item" style="--i:${idx + 2};${catStyle(c)}">
-      <input type="checkbox" class="cat-check" value="${idx}" checked>
+    <label class="cat-tile stagger-item" style="--i:${idx + 3};${catStyle(c)}">
+      <input type="checkbox" class="cat-check" value="${idx}" ${initial.includes(c.category) ? "checked" : ""}>
       <span><b></b>${esc(c.category)}<small>${c.questions.length}</small></span>
     </label>`).join("");
   $("setup-content").innerHTML = `
     <div class="setup-group stagger-item" style="--i:0">
       <span class="setting-label">Nome giocatore</span>
-      <input type="text" id="single-player-name" maxlength="20" value="${esc(localStorage.getItem("nexus_last_name") || "Giocatore 1")}">
+      <input type="text" id="single-player-name" maxlength="20" value="${esc(defaultName())}">
     </div>
     <div class="setup-group stagger-item" style="--i:1">
+      <span class="setting-label">Modalità</span>
+      ${modePickerHtml(singleMode)}
+    </div>
+    <div class="setup-group stagger-item" style="--i:2">
       <div class="picker-head">
         <span class="setting-label">Argomenti</span>
         <span class="picker-tools">
@@ -833,6 +1047,7 @@ function setupSingle() {
       </div>
       <div class="cat-checkboxes">${cats}</div>
     </div>`;
+  bindModePicker((m) => (singleMode = m));
   $("start-game-btn").onclick = startSingle;
   showScreen("setup-screen");
 }
@@ -842,52 +1057,107 @@ function toggleAllCats(on) {
   SFX.click();
 }
 
-function startSingle() {
-  const name = ($("single-player-name").value || "").trim() || "Giocatore 1";
-  try { localStorage.setItem("nexus_last_name", name); } catch (e) {}
-  const selected = [...document.querySelectorAll(".cat-check:checked")].map((el) => QUIZ_DATA[+el.value]);
-  if (!selected.length) return toast("Scegli almeno un argomento", "warn");
-
-  const total = +$("rounds-setting").value;
+// Prepara le domande per una partita da più categorie
+function buildRun(cats, mode, rounds) {
   const unused = (cat) => cat.questions.filter((q) => !saveData.usedIds.includes(q.id)).map((q) => withMeta(q, cat));
-  let pool = selected.flatMap(unused);
-  if (pool.length < total) {
-    selected.forEach((c) => resetCategory(c, true));
-    toast("Nuovo ciclo: tutte le domande scelte sono di nuovo disponibili", "warn");
-    pool = selected.flatMap(unused);
+  const need = mode === "classic" ? rounds : 12;
+  let pool = cats.flatMap(unused);
+  if (pool.length < need) {
+    cats.forEach((c) => resetCategory(c, true));
+    toast("Nuovo ciclo: le domande scelte tornano disponibili, prima quelle che non vedi da più tempo", "warn", 3200);
+    const recent = new Set(saveData.recent);
+    pool = cats.flatMap(unused);
+    const fresh = pool.filter((q) => !recent.has(q.id));
+    if (fresh.length >= need) pool = fresh;
   }
-  // difficoltà crescente, ordine casuale dentro ogni fascia
-  const questions = shuffle(pool).slice(0, total).sort((a, b) => a.diff - b.diff);
+  pool = shuffle(pool);
+  const byDiff = {};
+  pool.forEach((q) => (byDiff[q.diff] = byDiff[q.diff] || []).push(q));
+  const take = (d, n) => (byDiff[d] || []).splice(0, n);
+  const levels = [100, 200, 300, 400, 500];
+  let out;
+  if (mode === "classic") {
+    // stessa quantità di domande per ogni fascia, dalla più facile alla più difficile
+    const per = Math.ceil(rounds / levels.length);
+    out = levels.flatMap((d) => take(d, per));
+    const rest = levels.flatMap((d) => byDiff[d] || []);
+    while (out.length < rounds && rest.length) out.push(rest.shift());
+    // se avanza, si tolgono domande dalle fasce centrali per tenere sia le facili sia le difficili
+    while (out.length > rounds) {
+      const mid = out.findIndex((q) => q.diff === 300) >= 0 ? 300 : out.findIndex((q) => q.diff === 200) >= 0 ? 200 : 400;
+      const i = out.findIndex((q) => q.diff === mid);
+      out.splice(i >= 0 ? i : out.length - 1, 1);
+    }
+    out.sort((x, y) => x.diff - y.diff);
+  } else if (mode === "survival") {
+    // rampa: si parte facili e si arriva presto alle domande da 400-500
+    out = [...take(100, 3), ...take(200, 3), ...take(300, 4), ...take(400, 5)];
+    out.push(...shuffle([...take(500, 999), ...take(400, 999)]));
+    out.push(...shuffle([...take(300, 999), ...take(200, 999), ...take(100, 999)]));
+  } else {
+    out = pool; // Blitz: mix casuale
+  }
+  return spreadCategories(out);
+}
 
-  singleState = { player: name, questions, index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0, powers: { fifty: true, time: true }, mode: "classic", music: false, lives: null };
-  prefetchImages(questions);
-  $("result-again-btn").onclick = startSingleAgain;
-  singleState.categories = selected;
+function startRun({ name, cats, mode, music }) {
+  const questions = buildRun(cats, mode, +$("rounds-setting").value);
+  if (!questions.length) return toast("Nessuna domanda disponibile", "warn");
+  setPlayerName(name, false);
+  singleState = {
+    player: name, questions, index: 0, score: 0, correct: 0, answered: 0, streak: 0, bestStreak: 0,
+    powers: { fifty: true, time: true }, mode, music, categories: cats,
+    lives: mode === "survival" ? { max: 3, left: 3 } : null,
+    blitzEnd: 0, over: false,
+  };
+  if (!music) prefetchImages(questions.slice(0, 6));
+  else questions.slice(0, 2).forEach(prefetchSong);
+  if (mode === "blitz") singleState.blitzEnd = Date.now() + BLITZ_SECONDS * 1000 + 600;
   askNextSingle();
 }
-function startSingleAgain() {
-  setupSingle();
-  // ripristina le categorie dell'ultima partita
-  const chosen = new Set((singleState.categories || []).map((c) => QUIZ_DATA.indexOf(c)));
-  document.querySelectorAll(".cat-check").forEach((el) => (el.checked = chosen.has(+el.value)));
+
+function startSingle() {
+  const name = ($("single-player-name").value || "").trim() || "Giocatore 1";
+  const selected = [...document.querySelectorAll(".cat-check:checked")].map((el) => QUIZ_DATA[+el.value]);
+  if (!selected.length) return toast("Scegli almeno un argomento", "warn");
+  try { localStorage.setItem("nexus_single_cats", JSON.stringify(selected.map((c) => c.category))); } catch (e) {}
+  $("result-again-btn").onclick = setupSingle;
+  startRun({ name, cats: selected, mode: singleMode, music: false });
 }
 
 const comboMult = (streak) => (streak >= 5 ? 2 : streak >= 3 ? 1.5 : 1);
 
 function askNextSingle() {
   const s = singleState;
-  if (s.index >= s.questions.length) return finishSingle();
+  if (s.over) return;
+  if (s.index >= s.questions.length) {
+    // in Survival e Blitz, finite le domande si ricomincia il giro
+    if (s.mode !== "classic" && !(s.lives && s.lives.left <= 0)) {
+      const more = buildRun(s.categories, s.mode, 0).filter((q) => !s.questions.slice(-10).some((x) => x.id === q.id));
+      if (more.length) { s.questions.push(...more); }
+      else return finishSingle();
+    } else return finishSingle();
+  }
   const q = s.questions[s.index];
+  if (s.music) prefetchSong(s.questions[s.index + 1]);
+  else if (s.index % 4 === 0) prefetchImages(s.questions.slice(s.index + 1, s.index + 5));
   presentQuestion(q, {
     label: q.category,
     points: q.diff,
     playerName: s.player,
     score: s.score,
     combo: comboMult(s.streak),
-    progress: s.mode === "survival" ? null : [s.index + 1, s.questions.length],
+    progress: s.mode === "classic" ? [s.index + 1, s.questions.length] : null,
     powerups: s.powers,
     lives: s.lives,
+    blitz: s.mode === "blitz" ? {
+      total: BLITZ_SECONDS,
+      end: () => s.blitzEnd,
+      addTime: (ms) => { s.blitzEnd += ms; },
+      onExpire: () => { if (Q && !Q.answered) { Q.answered = true; [...$("q-options").children].forEach((b) => (b.disabled = true)); } finishSingle(); },
+    } : null,
     onResolve(ok, bonus) {
+      s.answered++;
       if (!ok) {
         const lost = s.streak >= 3;
         s.streak = 0;
@@ -910,6 +1180,7 @@ function askNextSingle() {
     onContinue() {
       s.index++;
       if (s.lives && s.lives.left <= 0) return finishSingle();
+      if (s.mode === "blitz" && Date.now() >= s.blitzEnd) return finishSingle();
       askNextSingle();
     },
   });
@@ -921,48 +1192,75 @@ function setResultMark(text, kind) {
   el.className = `result-trophy ${kind}`;
 }
 
+// ---------- CLASSIFICHE LOCALI ----------
+function addToLeaderboard(key, name, score) {
+  const list = saveData.leaderboard[key] || [];
+  const entry = { name, score, date: Date.now() };
+  list.push(entry);
+  list.sort((a, b) => b.score - a.score || a.date - b.date);
+  saveData.leaderboard[key] = list.slice(0, 10);
+  persist();
+  const pos = saveData.leaderboard[key].indexOf(entry);
+  return pos >= 0 ? pos + 1 : null;
+}
+const bestOf = (key) => ((saveData.leaderboard[key] || [])[0] || {}).score || 0;
+
 function finishSingle() {
   const s = singleState;
-  const n = s.mode === "survival" ? s.index : s.questions.length;
+  if (s.over) return;
+  s.over = true;
+  stopTimer();
+  stopSong();
+  const key = modeKey(s.music, s.mode);
+  const n = s.mode === "classic" ? s.questions.length : s.answered;
   const ratio = n ? s.correct / n : 0;
-  const survival = s.mode === "survival";
-  const stars = survival
-    ? (s.correct >= 20 ? 3 : s.correct >= 10 ? 2 : s.correct >= 5 ? 1 : 0)
-    : (ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.3 ? 1 : 0);
-  const won = survival ? s.correct >= 10 : s.correct >= Math.ceil(n / 2);
-  const recKey = s.music ? `music_${s.mode}` : "single";
-  const prevRec = recKey === "single" ? (saveData.bestSingle || 0) : (saveData.records[recKey] || 0);
-  const record = s.score > prevRec;
-  if (record) {
-    if (recKey === "single") saveData.bestSingle = s.score; else saveData.records[recKey] = s.score;
-    persist();
-  }
-  const bestNow = Math.max(prevRec, s.score);
+  let stars, won;
+  if (s.mode === "survival") { stars = s.correct >= 20 ? 3 : s.correct >= 10 ? 2 : s.correct >= 5 ? 1 : 0; won = s.correct >= 10; }
+  else if (s.mode === "blitz") { stars = s.correct >= 15 ? 3 : s.correct >= 9 ? 2 : s.correct >= 4 ? 1 : 0; won = s.correct >= 9; }
+  else { stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.3 ? 1 : 0; won = s.correct >= Math.ceil(n / 2); }
+  const prevBest = bestOf(key);
+  const pos = s.score > 0 ? addToLeaderboard(key, s.player, s.score) : null;
+  const record = s.score > prevBest;
+  if (key === "single_classic" && s.score > (saveData.bestSingle || 0)) { saveData.bestSingle = s.score; persist(); }
   if (won) recordWin(s.player);
 
   setResultMark(won ? "#1" : "GG", won ? "win" : "lose");
-  $("result-title").textContent = won ? `Grande, ${s.player}!` : survival ? `Sopravvissuto a ${s.correct} domande` : "Partita finita";
+  const title = won ? `Grande, ${s.player}!`
+    : s.mode === "survival" ? `Sopravvissuto a ${s.correct} domande`
+    : s.mode === "blitz" ? `${s.correct} risposte giuste in ${BLITZ_SECONDS} secondi`
+    : "Partita finita";
+  $("result-title").textContent = title;
   $("result-details").innerHTML = `
     <div class="setup-group stagger-item" style="--i:0; text-align:center">
+      <div class="result-mode">${esc(modeLabel(key))}</div>
       <div class="result-score" id="final-score">0</div>
       <div class="tier-bars" aria-label="${stars} su 3">${[0, 1, 2].map((i) => `<span style="--i:${i}" class="${i < stars ? "on" : ""}"></span>`).join("")}</div>
-      ${record && s.score > 0 ? `<span class="record-badge">Nuovo record!</span>` : ""}
+      ${record && s.score > 0 ? `<span class="record-badge">Nuovo record!</span>` : pos ? `<span class="record-badge soft">#${pos} in classifica</span>` : ""}
       <div class="stat-tiles">
         <div class="stat-tile">Esatte<strong>${s.correct}/${n}</strong></div>
         <div class="stat-tile">Serie migliore<strong>${s.bestStreak}</strong></div>
-        <div class="stat-tile">Record<strong>${bestNow}</strong></div>
+        <div class="stat-tile">Record<strong>${Math.max(prevBest, s.score)}</strong></div>
       </div>
-    </div>`;
+    </div>
+    ${leaderboardHtml(key, 5, s.player)}`;
   showScreen("result-screen");
   animateNumber($("final-score"), 0, s.score, 1400);
   if (won) { SFX.win(); setTimeout(() => confettiRain(3000), 300); } else SFX.lose();
 }
 
-// =========================================================
-// 4. MUSIC CHALLENGE
-// =========================================================
-let musicMode = "classic";
+function leaderboardHtml(key, max = 10, highlight = null) {
+  const list = (saveData.leaderboard[key] || []).slice(0, max);
+  if (!list.length) return "";
+  return `<div class="setup-group stagger-item lb-box" style="--i:1">
+    <span class="setting-label">Classifica ${esc(modeLabel(key))}</span>
+    <ol class="lb-list">${list.map((e, i) => `
+      <li class="${highlight && e.name === highlight && i === list.findIndex((x) => x.name === highlight) ? "me" : ""}">
+        <span class="rank rank-${i + 1}">${i + 1}</span><span class="lb-name">${esc(e.name)}</span><span class="lb-score">${e.score}</span>
+      </li>`).join("")}</ol>
+  </div>`;
+}
 
+// ---------- MUSIC CHALLENGE ----------
 function setupMusic() {
   SFX.click();
   musicActive = true;
@@ -972,11 +1270,6 @@ function setupMusic() {
   const names = MUSIC.map((c) => c.category);
   last = last.filter((n) => names.includes(n));
   const initial = last.length ? last : names;
-
-  const modes = [
-    ["classic", "Classica", `${$("rounds-setting").value} domande, difficoltà crescente`],
-    ["survival", "Survival", "3 vite: vai avanti finché resisti"],
-  ];
   const tiles = MUSIC.map((c, idx) => `
     <label class="cat-tile stagger-item" style="--i:${idx + 3};${catStyle(c)}">
       <input type="checkbox" class="music-pack-check" value="${idx}" ${initial.includes(c.category) ? "checked" : ""}>
@@ -986,15 +1279,11 @@ function setupMusic() {
   $("setup-content").innerHTML = `
     <div class="setup-group stagger-item" style="--i:0">
       <span class="setting-label">Nome giocatore</span>
-      <input type="text" id="music-player-name" maxlength="20" value="${esc(localStorage.getItem("nexus_last_name") || "Giocatore 1")}">
+      <input type="text" id="music-player-name" maxlength="20" value="${esc(defaultName())}">
     </div>
     <div class="setup-group stagger-item" style="--i:1">
       <span class="setting-label">Modalità</span>
-      <div class="mode-pick">${modes.map(([k, t, d], i) => `
-        <button type="button" class="preset-btn stagger-item ${k === musicMode ? "active" : ""}" style="--i:${i}" data-mode="${k}">
-          <span>${t}</span><small>${d}</small>
-        </button>`).join("")}
-      </div>
+      ${modePickerHtml(musicMode)}
     </div>
     <div class="setup-group stagger-item" style="--i:2">
       <div class="picker-head">
@@ -1005,13 +1294,12 @@ function setupMusic() {
         </span>
       </div>
       <div class="cat-checkboxes">${tiles}</div>
+    </div>
+    <div class="setup-group stagger-item" style="--i:3">
+      <div class="vol-control"><span class="setting-label">Volume anteprime</span><input type="range" class="vol-range" min="0" max="100" step="5" aria-label="Volume"><span class="vol-value"></span></div>
     </div>`;
-  document.querySelectorAll(".mode-pick .preset-btn").forEach((b) => b.addEventListener("click", () => {
-    musicMode = b.dataset.mode;
-    document.querySelectorAll(".mode-pick .preset-btn").forEach((x) => x.classList.toggle("active", x === b));
-    SFX.click();
-    burstFromEl(b, 16);
-  }));
+  bindModePicker((m) => (musicMode = m));
+  initVolumeControls();
   $("start-game-btn").onclick = startMusic;
   showScreen("setup-screen");
 }
@@ -1023,29 +1311,11 @@ function toggleMusicPacks(on) {
 
 function startMusic() {
   const name = ($("music-player-name").value || "").trim() || "Giocatore 1";
-  try { localStorage.setItem("nexus_last_name", name); } catch (e) {}
   const packs = [...document.querySelectorAll(".music-pack-check:checked")].map((el) => MUSIC[+el.value]);
   if (!packs.length) return toast("Scegli almeno un genere", "warn");
   try { localStorage.setItem("nexus_music_packs", JSON.stringify(packs.map((p) => p.category))); } catch (e) {}
-
-  const survival = musicMode === "survival";
-  const total = survival ? Infinity : +$("rounds-setting").value;
-  const unused = (cat) => cat.questions.filter((q) => !saveData.usedIds.includes(q.id)).map((q) => withMeta(q, cat));
-  let pool = packs.flatMap(unused);
-  if (pool.length < Math.min(total, 10)) {
-    packs.forEach((c) => resetCategory(c, true));
-    toast("Nuovo ciclo: tutte le domande dei generi scelti sono di nuovo disponibili", "warn");
-    pool = packs.flatMap(unused);
-  }
-  const questions = shuffle(pool).slice(0, survival ? pool.length : total).sort((a, b) => a.diff - b.diff);
-
-  singleState = {
-    player: name, questions, index: 0, score: 0, correct: 0, streak: 0, bestStreak: 0,
-    powers: { fifty: true, time: true }, mode: musicMode, music: true,
-    lives: survival ? { max: 3, left: 3 } : null,
-  };
   $("result-again-btn").onclick = setupMusic;
-  askNextSingle();
+  startRun({ name, cats: packs, mode: musicMode, music: true });
 }
 
 // =========================================================
@@ -1335,7 +1605,13 @@ function onJeoCatChange(e) {
 
 function applyJeoPreset(btn) {
   const key = btn.dataset.preset;
-  const cats = key === "random" ? shuffle(QUIZ_DATA.map((c) => c.category)).slice(0, JEO_MAX_CATS) : PRESETS[+key].cats;
+  let cats;
+  if (key === "random") {
+    let tries = 0;
+    do { cats = shuffle(QUIZ_DATA.map((c) => c.category)).slice(0, JEO_MAX_CATS); tries++; }
+    while (tries < 10 && cats.slice().sort().join("|") === lastPicks.jeoRandom);
+    lastPicks.jeoRandom = cats.slice().sort().join("|");
+  } else cats = PRESETS[+key].cats;
   const set = new Set(cats);
   document.querySelectorAll(".jeo-cat").forEach((el, i) => {
     const on = set.has(el.value);
@@ -1381,7 +1657,7 @@ function startJeopardy() {
   const candidates = shuffle(board.flatMap((col) => col.filter((c) => c.value >= 200 && !c.used)));
   candidates.slice(0, 2).forEach((c) => (c.dailyDouble = true));
 
-  jeopardyState = { players, turn: 0, board, remaining: board.flat().filter((c) => !c.used).length, answered: 0 };
+  jeopardyState = { players, turn: Math.floor(Math.random() * players.length), board, remaining: board.flat().filter((c) => !c.used).length, answered: 0 };
   prefetchImages(board.flat().filter((c) => c.question).map((c) => c.question));
   $("result-again-btn").onclick = setupJeopardy;
   renderJeopardy();
@@ -1494,9 +1770,11 @@ function importProgress() {
   try {
     const decoded = decodeSave($("sync-data").value);
     if (!decoded || !Array.isArray(decoded.usedIds) || typeof decoded.hallOfFame !== "object") throw new Error("formato");
-    const keepSound = saveData.sound;
+    const keep = { sound: saveData.sound, volume: saveData.volume, playerName: saveData.playerName };
     saveData = normalizeSave(decoded);
-    saveData.sound = keepSound;
+    saveData.sound = keep.sound;
+    saveData.volume = keep.volume;
+    if (!saveData.playerName) saveData.playerName = keep.playerName;
     persist();
     updateHud(true);
     toast("Progressi e Albo d'Oro importati", "good");
@@ -1506,36 +1784,75 @@ function importProgress() {
   }
 }
 
+let statsTab = "single_classic";
 function openStatsModal() {
   updateNavIndicator(1);
   const hof = Object.entries(saveData.hallOfFame).sort((a, b) => b[1] - a[1]);
   const hofHtml = hof.length
-    ? hof.map(([n, w], i) => `<li class="stagger-item" style="--i:${i}"><span class="rank rank-${i + 1}">${i + 1}</span> <strong>${esc(n)}</strong> · ${w} ${w === 1 ? "vittoria" : "vittorie"}</li>`).join("")
+    ? hof.slice(0, 10).map(([n, w], i) => `<li class="stagger-item" style="--i:${i}"><span class="rank rank-${i + 1}">${i + 1}</span> <strong>${esc(n)}</strong> · ${w} ${w === 1 ? "vittoria" : "vittorie"}</li>`).join("")
     : `<li>Nessuna vittoria registrata.</li>`;
-  const cycles = QUIZ_DATA.map((c, i) => {
+  const cycleLine = (c, i) => {
     const used = c.questions.filter((q) => saveData.usedIds.includes(q.id)).length;
-    return `<li class="stagger-item cat-line" style="--i:${i};${catStyle(c)}"><strong>${esc(c.category)}</strong> · Ciclo ${saveData.cycles[c.category] || 1} (${used}/${c.questions.length} giocate)</li>`;
-  }).join("");
-  const musicCycles = MUSIC.map((c, i) => {
-    const used = c.questions.filter((q) => saveData.usedIds.includes(q.id)).length;
-    return `<li class="stagger-item cat-line" style="--i:${i};${catStyle(c)}"><strong>${esc(c.category)}</strong> · Ciclo ${saveData.cycles[c.category] || 1} (${used}/${c.questions.length} giocate)</li>`;
-  }).join("");
+    return `<li class="stagger-item cat-line" style="--i:${i};${catStyle(c)}"><strong>${esc(c.category)}</strong> · Ciclo ${saveData.cycles[c.category] || 1} (${used}/${c.questions.length})</li>`;
+  };
+  const keys = ["single_classic", "single_survival", "single_blitz", "music_classic", "music_survival", "music_blitz"];
   $("stats-content").innerHTML = `
-    <span class="setting-label">Record Singolo: <strong style="color:var(--accent)">${saveData.bestSingle || 0}</strong></span>
-    <span class="setting-label">Record Music classica: <strong style="color:var(--accent)">${saveData.records.music_classic || 0}</strong> · Survival: <strong style="color:var(--accent)">${saveData.records.music_survival || 0}</strong></span>
+    <div class="name-row">
+      <span>Giochi come <strong>${esc(saveData.playerName || "?")}</strong></span>
+      <button type="button" class="chip-btn" onclick="openNameModal(true)">Cambia nome</button>
+    </div>
+    <span class="setting-label">Classifiche</span>
+    <div class="lb-tabs">${keys.map((k) => `<button type="button" class="chip-btn ${k === statsTab ? "on" : ""}" data-k="${k}">${esc(modeLabel(k))}</button>`).join("")}</div>
+    <div id="lb-holder">${leaderboardHtml(statsTab, 10) || `<p class="lb-empty">Ancora nessun punteggio in questa modalità.</p>`}</div>
     <span class="setting-label" style="display:block;margin-top:12px">Vittorie</span>
     <ul class="stats-list">${hofHtml}</ul>
-    <span class="setting-label">Cicli anti-ripetizione</span>
-    <ul class="stats-list">${cycles}</ul>
-    <span class="setting-label">Cicli Music Challenge</span>
-    <ul class="stats-list">${musicCycles}</ul>`;
+    <details class="cycles-box"><summary>Cicli anti-ripetizione</summary>
+      <ul class="stats-list">${QUIZ_DATA.map(cycleLine).join("")}${MUSIC.map(cycleLine).join("")}</ul>
+    </details>`;
+  document.querySelectorAll(".lb-tabs .chip-btn").forEach((b) => b.addEventListener("click", () => {
+    statsTab = b.dataset.k;
+    document.querySelectorAll(".lb-tabs .chip-btn").forEach((x) => x.classList.toggle("on", x === b));
+    $("lb-holder").innerHTML = leaderboardHtml(statsTab, 10) || `<p class="lb-empty">Ancora nessun punteggio in questa modalità.</p>`;
+    SFX.click();
+  }));
   $("stats-modal").classList.add("open");
+}
+
+// ---------- NOME AL PRIMO AVVIO ----------
+function setPlayerName(name, announce = true) {
+  const clean = String(name || "").trim().slice(0, 20);
+  if (!clean) return false;
+  saveData.playerName = clean;
+  try { localStorage.setItem("nexus_last_name", clean); } catch (e) {}
+  persist();
+  if (announce) toast(`Benvenuto in arena, ${clean}!`, "good");
+  return true;
+}
+function openNameModal(canClose = false) {
+  const m = $("name-modal");
+  m.dataset.closable = canClose ? "1" : "";
+  $("name-input").value = saveData.playerName || "";
+  $("name-close-btn").classList.toggle("hidden", !canClose);
+  document.querySelectorAll(".modal.open").forEach((x) => x.classList.remove("open"));
+  m.classList.add("open");
+  setTimeout(() => $("name-input").focus(), 350);
+}
+function confirmName() {
+  if (!setPlayerName($("name-input").value)) {
+    toast("Scrivi un nome per entrare", "warn");
+    $("name-input").focus();
+    return;
+  }
+  $("name-modal").classList.remove("open");
+  confettiRain(1200);
+  SFX.coin();
 }
 
 function resetHistory() {
   armConfirm($("reset-history-btn"), "Tocca ancora per azzerare", () => {
     saveData.usedIds = [];
     saveData.cycles = {};
+    saveData.recent = [];
     persist();
     toast("Domande azzerate. L'Albo d'Oro è salvo.", "good");
     openStatsModal();
@@ -1543,7 +1860,7 @@ function resetHistory() {
 }
 
 function closeModals(resetTab = true) {
-  document.querySelectorAll(".modal.open").forEach((m) => m.classList.remove("open"));
+  document.querySelectorAll(".modal.open").forEach((m) => { if (m.id !== "name-modal" || m.dataset.closable) m.classList.remove("open"); });
   if (resetTab) updateNavIndicator(0);
 }
 function handleBackdropClick(e, id) { if (e.target.id === id) closeModals(); }
@@ -1554,7 +1871,11 @@ window.addEventListener("DOMContentLoaded", () => {
   fxInit();
   persist();
   initCustomSelects();
+  initVolumeControls();
   updateNavIndicator(0);
+  $("name-input").addEventListener("keydown", (e) => { if (e.key === "Enter") confirmName(); });
+  if (!saveData.playerName) openNameModal(false);
+  else setTimeout(() => toast(`Bentornato, ${saveData.playerName}!`, "info", 2000), 500);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateNavIndicator());
 });
 window.addEventListener("resize", () => updateNavIndicator());
