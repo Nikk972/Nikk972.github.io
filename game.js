@@ -49,7 +49,7 @@ const DATA_VERSION = 2;
 function defaultSave() {
   return {
     usedIds: [], cycles: {}, hallOfFame: {}, bestSingle: 0, records: {}, sound: false,
-    dataVersion: DATA_VERSION, playerName: "", volume: 0.5, recent: [], leaderboard: {},
+    dataVersion: DATA_VERSION, playerName: "", volume: 0.5, recent: [], leaderboard: {}, secret: "",
   };
 }
 function normalizeSave(d) {
@@ -60,6 +60,7 @@ function normalizeSave(d) {
   if (typeof s.records !== "object" || !s.records) s.records = {};
   if (typeof s.leaderboard !== "object" || !s.leaderboard) s.leaderboard = {};
   if (!Array.isArray(s.recent)) s.recent = [];
+  if (typeof s.secret !== "string") s.secret = "";
   s.recent = s.recent.filter((id) => ALL_IDS.has(id));
   if (typeof s.volume !== "number" || isNaN(s.volume)) s.volume = 0.5;
   s.volume = Math.min(1, Math.max(0, s.volume));
@@ -1323,8 +1324,18 @@ async function sbGet(path) {
 }
 async function sbRpc(fn, body) {
   const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: sbHeaders(), body: JSON.stringify(body) });
-  if (!res.ok) throw new Error(res.status);
+  if (!res.ok) {
+    let msg = String(res.status);
+    try { const j = await res.json(); msg = j.message || j.hint || msg; } catch (e) {}
+    throw new Error(msg);
+  }
   return res.json();
+}
+// Profilo online: nome + parola segreta. Stessa coppia su un altro dispositivo = stesso giocatore.
+async function claimProfile(name, secret) {
+  const id = await sbRpc("claim_name", { p_name: name, p_secret: secret, p_player: playerId() });
+  if (typeof id !== "string" || !/^p[a-z0-9]{6,40}$/.test(id)) throw new Error("BAD_ID");
+  return id;
 }
 async function onlineTop(key, limit = 20) {
   if (!onlineEnabled()) return null;
@@ -1341,7 +1352,14 @@ async function onlineTop(key, limit = 20) {
 async function onlineSubmit(key, name, score) {
   if (!onlineEnabled() || score <= 0) return null;
   try {
-    const best = await sbRpc("submit_score", { p_player: playerId(), p_mode: key, p_name: name, p_score: Math.round(score) });
+    if (!saveData.secret) return { error: "secret" };
+    let best;
+    try {
+      best = await sbRpc("submit_score_v2", { p_name: saveData.playerName, p_secret: saveData.secret, p_mode: key, p_score: Math.round(score) });
+    } catch (e) {
+      if (/WRONG_SECRET/.test(e.message)) return { error: "secret" };
+      throw e;
+    }
     const list = await onlineTop(key, 100);
     const pos = list ? list.findIndex((e) => e.id === playerId()) + 1 : 0;
     return { kept: +best > score, best: +best, pos: pos > 0 ? pos : null };
@@ -1497,6 +1515,7 @@ function finishSingle() {
     onlineSubmit(key, s.player, s.score).then(async (r) => {
       const list = await onlineTop(key, 5);
       const note = !r ? "Non sono riuscito a inviare il punteggio: riprova più tardi."
+        : r.error === "secret" ? "Punteggio non inviato: conferma nome e parola segreta da «Classifiche → Cambia nome»."
         : r.kept ? "Il tuo record online in questa modalità è già più alto."
         : r.pos ? `Sei #${r.pos} nella classifica online!` : "Punteggio inviato.";
       const mine = playerId();
@@ -2046,21 +2065,67 @@ function setPlayerName(name, announce = true) {
   if (announce) toast(`Benvenuto in arena, ${clean}!`, "good");
   return true;
 }
-function openNameModal(canClose = false) {
+// mode: "new" primo avvio, "change" cambio nome / accesso da altro dispositivo, "protect" nome già in uso senza parola segreta
+function openNameModal(canClose = false, mode) {
   const m = $("name-modal");
+  mode = mode || (canClose ? "change" : "new");
   m.dataset.closable = canClose ? "1" : "";
+  m.dataset.mode = mode;
+  const online = onlineEnabled();
   $("name-input").value = saveData.playerName || "";
+  $("secret-input").value = "";
+  $("secret-wrap").classList.toggle("hidden", !online);
+  $("name-badge").textContent = mode === "protect" ? "Proteggi il tuo nome" : mode === "change" ? "Profilo" : "Nuovo giocatore";
+  $("name-title").textContent = mode === "protect" ? "Scegli una parola segreta" : mode === "change" ? "Cambia nome" : "Come ti chiami?";
+  $("name-text").textContent = !online
+    ? "Il nome compare nelle classifiche e nell'Albo d'Oro. Puoi cambiarlo quando vuoi da «Classifiche»."
+    : mode === "protect"
+      ? "Da ora il tuo nome in classifica è protetto da una parola segreta. Ti serve per usare lo stesso profilo su telefono e PC."
+      : "Nome nuovo: scegli tu la parola segreta. Nome già tuo: scrivi la tua parola segreta e ritrovi i tuoi record su questo dispositivo.";
   $("name-close-btn").classList.toggle("hidden", !canClose);
   document.querySelectorAll(".modal.open").forEach((x) => x.classList.remove("open"));
   m.classList.add("open");
-  setTimeout(() => $("name-input").focus(), 350);
+  setTimeout(() => $(mode === "protect" ? "secret-input" : "name-input").focus(), 350);
 }
-function confirmName() {
-  if (!setPlayerName($("name-input").value)) {
+let nameBusy = false;
+async function confirmName() {
+  if (nameBusy) return;
+  const name = String($("name-input").value || "").trim().slice(0, 20);
+  if (!name) {
     toast("Scrivi un nome per entrare", "warn");
     $("name-input").focus();
     return;
   }
+  if (onlineEnabled()) {
+    const secret = String($("secret-input").value || "");
+    if (secret.length < 4) {
+      toast("La parola segreta deve avere almeno 4 caratteri", "warn");
+      $("secret-input").focus();
+      return;
+    }
+    const btn = $("name-ok-btn");
+    nameBusy = true;
+    btn.disabled = true;
+    btn.textContent = "Controllo...";
+    const before = playerId();
+    try {
+      const id = await claimProfile(name, secret);
+      saveData.playerId = id;
+      saveData.secret = secret;
+      setPlayerName(name, false);
+      toast(id !== before ? `Bentornato, ${name}! Profilo ritrovato.` : `Benvenuto in arena, ${name}!`, "good");
+    } catch (e) {
+      if (/WRONG_SECRET/.test(e.message)) toast("Questo nome è già preso: parola segreta sbagliata", "bad", 3200);
+      else if (/SECRET_INVALID/.test(e.message)) toast("Parola segreta non valida (4-64 caratteri)", "warn");
+      else toast("Connessione non riuscita, riprova tra poco", "warn");
+      $("secret-input").focus();
+      return;
+    } finally {
+      nameBusy = false;
+      btn.disabled = false;
+      btn.textContent = "Entra in arena";
+    }
+  } else if (!setPlayerName(name)) return;
   $("name-modal").classList.remove("open");
   SFX.coin();
   if ($("leaderboard-screen").classList.contains("active")) renderLbFooter();
@@ -2094,8 +2159,10 @@ window.addEventListener("DOMContentLoaded", () => {
   const sub = $("hero-subtitle");
   if (sub) sub.textContent = `${totalQ.toLocaleString("it-IT")} domande rimescolate a ogni partita. Classica, Survival e Blitz, combo e power-up.`;
   updateNavIndicator(0);
-  $("name-input").addEventListener("keydown", (e) => { if (e.key === "Enter") confirmName(); });
-  if (!saveData.playerName) openNameModal(false);
+  $("name-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("secret-wrap").classList.contains("hidden") ? confirmName() : $("secret-input").focus(); });
+  $("secret-input").addEventListener("keydown", (e) => { if (e.key === "Enter") confirmName(); });
+  if (!saveData.playerName) openNameModal(false, "new");
+  else if (onlineEnabled() && !saveData.secret) openNameModal(false, "protect");
   else setTimeout(() => toast(`Bentornato, ${saveData.playerName}!`, "info", 2000), 500);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateNavIndicator());
 });
