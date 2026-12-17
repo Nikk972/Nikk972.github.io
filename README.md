@@ -14,44 +14,83 @@ Quiz per browser, pensato per telefono e per schermo condiviso. Si gioca su http
 | `index.html`, `style.css`, `game.js` | interfaccia e motore di gioco |
 | `domande.js` | 780 domande, 60 per ognuna delle 13 categorie, più le combinazioni Jeopardy |
 | `musica.js` | 360 domande musicali, 60 per genere |
-| `online.js` | indirizzo del database per la classifica online (facoltativo) |
+| `online.js` | indirizzo e chiave pubblica di Supabase per le classifiche online |
 
-## Classifica online (senza login per i giocatori)
-Il gioco salva sempre le classifiche sul dispositivo. Per una classifica **comune a tutti i dispositivi** serve un database gratuito Firebase. Si configura una volta sola, e solo tu hai bisogno di un account Google.
+## Classifica online (Supabase, gratis e open source)
+Le classifiche sono solo online e uguali su ogni dispositivo. I giocatori non fanno login: scelgono un nome al primo avvio e basta. Il database è **Supabase**, che è open source e ha un piano gratuito. Si configura una volta sola e solo tu ti registri.
 
-1. Vai su https://console.firebase.google.com e crea un progetto (Google Analytics non serve).
-2. Nel menu a sinistra apri **Build → Realtime Database** e premi **Crea database**. Scegli una località (per esempio Europa) e avvia in **modalità bloccata**.
-3. Apri la scheda **Regole**, cancella tutto, incolla queste regole e premi **Pubblica**:
+1. Vai su https://supabase.com, registrati (anche con GitHub) e crea un **New project** (piano Free, regione Europa).
+2. Nel menu a sinistra apri **SQL Editor**, incolla tutto il codice qui sotto e premi **Run**:
 
-```json
-{
-  "rules": {
-    "scores": {
-      "$mode": {
-        ".read": true,
-        ".indexOn": ["score"],
-        "$pid": {
-          ".write": "$mode.matches(/^(single|music)_(classic|survival|blitz)$/)",
-          ".validate": "newData.hasChildren(['name', 'score', 'ts']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 20 && newData.child('score').isNumber() && newData.child('score').val() > 0 && newData.child('score').val() <= 200000 && newData.child('ts').val() == now && (!data.exists() || newData.child('score').val() >= data.child('score').val())"
-        }
-      }
-    }
-  }
-}
+```sql
+-- Classifiche per modalità: un record per dispositivo e modalità
+create table public.scores (
+  player_id text not null check (player_id ~ '^p[a-z0-9]{6,40}$'),
+  mode text not null check (mode ~ '^(single|music)_(classic|survival|blitz)$'),
+  name text not null check (char_length(name) between 1 and 20),
+  score integer not null check (score between 1 and 200000),
+  updated_at timestamptz not null default now(),
+  primary key (player_id, mode)
+);
+-- Vittorie di Torneo e Jeopardy
+create table public.wins (
+  name text primary key check (char_length(name) between 1 and 20),
+  wins integer not null default 0 check (wins >= 0),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.scores enable row level security;
+alter table public.wins enable row level security;
+create policy "classifiche leggibili da tutti" on public.scores for select to anon using (true);
+create policy "vittorie leggibili da tutti" on public.wins for select to anon using (true);
+grant select on public.scores, public.wins to anon;
+
+-- Scrittura solo tramite queste due funzioni: il record non può mai scendere
+create or replace function public.submit_score(p_player text, p_mode text, p_name text, p_score integer)
+returns integer language plpgsql security definer set search_path = public as $$
+declare v_best integer;
+begin
+  insert into public.scores (player_id, mode, name, score)
+  values (p_player, p_mode, left(btrim(p_name), 20), p_score)
+  on conflict (player_id, mode) do update
+    set score = greatest(public.scores.score, excluded.score),
+        name = excluded.name,
+        updated_at = now()
+  returning score into v_best;
+  return v_best;
+end; $$;
+
+create or replace function public.add_win(p_name text)
+returns integer language plpgsql security definer set search_path = public as $$
+declare v integer;
+begin
+  insert into public.wins (name, wins) values (left(btrim(p_name), 20), 1)
+  on conflict (name) do update set wins = public.wins.wins + 1, updated_at = now()
+  returning wins into v;
+  return v;
+end; $$;
+
+revoke all on function public.submit_score(text, text, text, integer) from public;
+revoke all on function public.add_win(text) from public;
+grant execute on function public.submit_score(text, text, text, integer) to anon;
+grant execute on function public.add_win(text) to anon;
 ```
 
-4. Torna alla scheda **Dati**, copia l'indirizzo in alto (finisce con `firebasedatabase.app` oppure `firebaseio.com`).
-5. Incollalo in `online.js`:
+3. Apri **Project Settings → API** (o il pulsante **Connect**) e copia:
+   - **Project URL**, tipo `https://abcdefgh.supabase.co`
+   - la chiave pubblica: **anon public**, oppure la nuova **publishable** (`sb_publishable_...`). Non usare mai la chiave `service_role` o `secret`.
+4. Incollali in `online.js` e carica il file su GitHub:
 
 ```js
 const ONLINE_CONFIG = {
-  databaseURL: "https://IL-TUO-PROGETTO-default-rtdb.europe-west1.firebasedatabase.app"
+  supabaseUrl: "https://abcdefgh.supabase.co",
+  supabaseAnonKey: "la-tua-chiave-pubblica"
 };
 ```
 
-6. Carica `online.js` su GitHub. Da quel momento ogni partita in Singolo e Music Challenge manda il punteggio online, e in «Classifiche → Online» tutti vedono la stessa classifica.
+Da quel momento ogni partita in Singolo e Music Challenge invia il punteggio, ogni vittoria a Torneo o Jeopardy finisce nelle Vittorie, e la pagina **Classifiche** mostra il podio con la premiazione animata.
 
-Come funziona: ogni dispositivo ha un codice anonimo generato in automatico e tiene online il suo record migliore per modalità, con il nome scelto al primo avvio. Le regole accettano solo punteggi plausibili e non permettono di abbassare un record. Senza login un giocatore molto esperto potrebbe comunque inviare un punteggio falso: per un gioco tra amici va bene, e dalla console Firebase puoi cancellare a mano le voci sospette.
+Come funziona: ogni dispositivo ha un codice anonimo creato in automatico e online tiene il suo record migliore per modalità. La chiave pubblica permette solo di leggere e di usare le due funzioni, che accettano solo valori validi e non abbassano mai un record. Senza login qualcuno molto esperto potrebbe comunque inviare un punteggio inventato: tra amici va bene, e da **Table Editor** puoi cancellare le righe sospette. Nota: sul piano gratuito Supabase mette in pausa i progetti inattivi per una settimana; si riattivano dalla dashboard con un clic.
 
 ## Aggiungere domande
 Scrivi la risposta giusta per prima: il gioco mescola le risposte a ogni partita e non mette mai la giusta nella stessa posizione due volte di fila.
