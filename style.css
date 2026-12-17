@@ -1628,7 +1628,7 @@ html { background: #1e0d5c; }
 .lb-controls .lb-tabs { justify-content: center; }
 .lb-controls .lb-tabs .chip-btn { flex: 1 1 calc(25% - 8px); max-width: 220px; }
 .lb-tabs .chip-btn.on { background: var(--btn); color: var(--btn-ink); }
-.lb-scope { display: none !important; }
+.lb-scope.hidden { display: none !important; }
 
 .ceremony {
   position: relative;
@@ -2042,3 +2042,23 @@ html { background: #1e0d5c; }
 .stat-tile { animation: itemPop 0.45s var(--ease-pop) both; }
 .stat-tile:nth-child(2) { animation-delay: 0.1s; } .stat-tile:nth-child(3) { animation-delay: 0.2s; }
 @media (prefers-reduced-motion: reduce) { .mode-card .mode-center::after, .rt-invite .btn-primary { animation: none; } }
+
+/* ---------- SPIEGAZIONE E SEGNALAZIONE ---------- */
+.fb-expl { margin-top: 8px; font-size: 0.92rem; font-weight: 700; line-height: 1.35; opacity: 0.95; padding: 8px 10px; border-radius: 10px; background: rgba(12,20,66,0.28); animation: itemPop 0.4s var(--ease-pop) 0.15s both; }
+.fb-report { display: block; margin: 10px auto 0; background: none; border: none; color: rgba(255,255,255,0.8); font: inherit; font-size: 0.8rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 8px; }
+.fb-report:hover { color: #fff; }
+.report-q { font-weight: 800; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.08); margin-bottom: 10px; }
+#report-modal .chip-row { margin-bottom: 10px; justify-content: center; }
+#report-note { width: 100%; }
+.diff-picker .chip-btn.diff-1.on { background: #6be33b; color: #0c1442; }
+.diff-picker .chip-btn.diff-2.on { background: #ffb347; color: #0c1442; }
+.diff-picker .chip-btn.diff-3.on { background: #ff5a6e; color: #fff; }
+@media (max-width: 600px) {
+  .feedback-panel .fb-expl, .feedback-panel .fb-report { grid-column: 1 / -1; }
+  .fb-expl { font-size: 0.82rem; margin-top: 4px; padding: 6px 8px; }
+  .fb-report { margin-top: 4px; }
+  body.fb-open .question-stage { padding-bottom: 230px; }
+}
+.fb-report { min-height: 34px; padding: 6px 12px; }
+.chip-row .chip-btn.on { background: var(--btn); color: var(--btn-ink); }
+.diff-picker .chip-btn:not(.on) { opacity: 0.75; }

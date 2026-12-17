@@ -61,10 +61,11 @@ function openRt() {
   rtPoll(true);
 }
 
-function rtPickQuestions(kind) {
+async function rtPickQuestions(kind) {
   const n = Math.max(5, Math.min(15, +$("rounds-setting").value || 10));
-  const cats = kind === "music" ? MUSIC : QUIZ_DATA;
-  return buildRun(cats, "classic", n).map((q) => q.id);
+  const music = kind === "music";
+  const got = await runQuestions(Bank.cats(music ? "music" : "quiz"), "classic", n, null, music);
+  return got.questions.map((q) => q.id);
 }
 
 async function rtSendInvite() {
@@ -76,7 +77,7 @@ async function rtSendInvite() {
   RT.busy = true;
   $("rt-send-btn").disabled = true;
   try {
-    const m = await sbRpc("rt_invite", { ...rtAuth(), p_target: target, p_opts: { kind, timer }, p_questions: rtPickQuestions(kind) });
+    const m = await sbRpc("rt_invite", { ...rtAuth(), p_target: target, p_opts: { kind, timer }, p_questions: await rtPickQuestions(kind) });
     RT.pending = { id: m.id, name: m.opp.name, tag: m.opp.tag, status: "invited" };
     SFX.whoosh();
     renderRtPending();
@@ -193,7 +194,16 @@ function rtFindQuestion(id) {
 async function rtStartMatch(m) {
   if (RT.m) return;
   showInviteBanner(null);
-  const questions = (m.questions || []).map(rtFindQuestion).filter(Boolean);
+  let questions = (m.questions || []).map(rtFindQuestion);
+  // domande che esistono solo online (nuove): si scaricano
+  const missing = (m.questions || []).filter((id, i) => !questions[i]);
+  if (missing.length && onlineEnabled()) {
+    try {
+      const extra = await Bank.byIds(missing);
+      questions = questions.map((q, i) => q || extra.find((x) => x.id === m.questions[i]) || null);
+    } catch (e) {}
+  }
+  questions = questions.filter(Boolean);
   if (questions.length < 3) { toast("Domande non trovate: aggiorna la pagina", "bad"); return; }
   const kind = (m.opts && m.opts.kind) || "quiz";
   const offset = Date.parse(m.now) - Date.now();

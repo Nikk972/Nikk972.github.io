@@ -61,7 +61,7 @@ function normalizeSave(d) {
   if (typeof s.leaderboard !== "object" || !s.leaderboard) s.leaderboard = {};
   if (!Array.isArray(s.recent)) s.recent = [];
   if (typeof s.secret !== "string") s.secret = "";
-  s.recent = s.recent.filter((id) => ALL_IDS.has(id));
+  s.recent = s.recent.filter((id) => typeof id === "string" && /^[a-z0-9_-]{2,40}$/.test(id));
   if (typeof s.volume !== "number" || isNaN(s.volume)) s.volume = 0.5;
   s.volume = Math.min(1, Math.max(0, s.volume));
   // nuova banca domande: si riparte da zero con i cicli, l'Albo resta
@@ -717,12 +717,19 @@ const MUSIC_RARITY = [
   ["#5fd0ff", "#4a1aa8"], ["#ffd23f", "#b0127a"], ["#3fffc2", "#5a16a0"],
 ];
 const catColor = (cat) => {
-  const mi = MUSIC.indexOf(cat);
+  const name = cat && cat.category;
+  const mi = MUSIC.findIndex((c) => c.category === name);
   if (mi >= 0) return MUSIC_RARITY[mi % MUSIC_RARITY.length];
-  return RARITY[Math.max(0, QUIZ_DATA.indexOf(cat)) % RARITY.length];
+  const qi = QUIZ_DATA.findIndex((c) => c.category === name);
+  if (qi >= 0) return RARITY[qi % RARITY.length];
+  // categorie nuove (solo online): colore fisso ricavato dal nome
+  let h = 0;
+  for (const ch of String(name || "")) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  const pal = cat && cat.section === "music" ? MUSIC_RARITY : RARITY;
+  return pal[Math.abs(h) % pal.length];
 };
 const catStyle = (cat) => { const [a, b] = catColor(cat); return `--cat1:${a};--cat2:${b}`; };
-function withMeta(q, cat) { return { ...q, category: cat.category, color: catColor(cat), music: MUSIC.includes(cat) }; }
+function withMeta(q, cat) { return { ...q, category: cat.category, color: catColor(cat), music: cat.section === "music" || MUSIC.includes(cat) || MUSIC.some((m) => m.category === cat.category) }; }
 
 function resetCategory(cat, silent = false) {
   const ids = new Set(cat.questions.map((q) => q.id));
@@ -753,6 +760,10 @@ function preferNotRecent(pool, count) {
 // Una domanda da una categoria a caso (mai la stessa categoria due volte di fila)
 let lastRandomCat = null;
 function randomQuestion(exclude = new Set()) {
+  if (Bank.remote) {
+    const q = Bank.takeFromPool(exclude);
+    if (q) return q;
+  }
   const order = shuffle(QUIZ_DATA).sort((a, b) => (a.category === lastRandomCat) - (b.category === lastRandomCat));
   for (const cat of order) {
     lastRandomCat = cat.category;
@@ -763,10 +774,46 @@ function randomQuestion(exclude = new Set()) {
 }
 
 function markQuestionUsed(id) {
+  if (typeof Bank !== "undefined") Bank.noteSeen(id);
   if (!saveData.usedIds.includes(id)) saveData.usedIds.push(id);
   saveData.recent = [id, ...saveData.recent.filter((x) => x !== id)].slice(0, 150);
   persist();
 }
+// ---------- SEGNALA ERRORE ----------
+const REPORT_REASONS = [
+  ["risposta_sbagliata", "Risposta sbagliata"], ["domanda_ambigua", "Domanda ambigua"], ["refuso", "Refuso"],
+  ["immagine", "Immagine"], ["audio", "Audio"], ["altro", "Altro"],
+];
+let reportQ = null;
+function openReport() {
+  if (!Q) return;
+  reportQ = Q.q;
+  const reasons = REPORT_REASONS.filter(([k]) => k !== "audio" || reportQ.music);
+  $("report-question").textContent = reportQ.q;
+  $("report-reasons").innerHTML = reasons.map(([k, label], i) => `<button type="button" class="chip-btn ${i ? "" : "on"}" data-r="${k}">${label}</button>`).join("");
+  $("report-reasons").querySelectorAll(".chip-btn").forEach((b) => b.addEventListener("click", () => {
+    $("report-reasons").querySelectorAll(".chip-btn").forEach((x) => x.classList.toggle("on", x === b));
+  }));
+  $("report-note").value = "";
+  $("report-modal").classList.add("open");
+}
+async function sendReport() {
+  if (!reportQ) return;
+  const reason = ($("report-reasons").querySelector(".chip-btn.on") || {}).dataset?.r || "altro";
+  const btn = $("report-send-btn");
+  btn.disabled = true;
+  try {
+    const auth = onlineReady() ? { p_name: saveData.playerName, p_secret: saveData.secret } : { p_name: null, p_secret: null };
+    const r = await sbRpc("report_question", { ...auth, p_question: reportQ.id, p_reason: reason, p_note: $("report-note").value.trim() });
+    toast(r === "ok" ? "Grazie! Segnalazione inviata" : "Domanda già segnalata", r === "ok" ? "good" : "info");
+    $("report-modal").classList.remove("open");
+  } catch (e) {
+    toast(/PGRST202|^404/.test(e.message) ? "Segnalazioni non attive: manca lo script dello Step 1" : "Invio non riuscito, riprova", "warn");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 // ---------- STATISTICHE DI GIOCO (partite, tempo, argomenti) ----------
 let gameTrack = null;
 function trackStart(kind) { gameTrack = { start: Date.now(), cats: {}, kind }; }
@@ -777,6 +824,7 @@ function trackAnswer(cat, ok) {
   if (ok) c[0]++;
 }
 function trackEnd() {
+  if (typeof Bank !== "undefined") Bank.flush();
   if (!gameTrack) return;
   const t = gameTrack;
   gameTrack = null;
@@ -1084,7 +1132,9 @@ function resolveAnswer(ok, timeout, originEl, tl) {
     ${ok ? "" : `<div class="fb-answer">Risposta giusta: ${esc(correctText)}</div>`}
     ${deltaTxt}
     ${res.lines && res.lines.length ? `<div class="fb-lines">${res.lines.map((l, i) => `<span style="--i:${i}">${esc(l)}</span>`).join("")}</div>` : ""}
-    <button type="button" class="btn-primary" id="continue-btn">Continua</button>`;
+    ${Q.q.explanation ? `<div class="fb-expl">${esc(Q.q.explanation)}</div>` : ""}
+    <button type="button" class="btn-primary" id="continue-btn">Continua</button>
+    ${onlineEnabled() ? `<button type="button" class="fb-report" onclick="openReport()">Segnala errore</button>` : ""}`;
   $("continue-btn").addEventListener("click", continueAfterQuestion);
   document.body.classList.add("fb-open");
   const correctBtn = [...$("q-options").children].find((b, j) => Q.options[j].ok);
@@ -1094,7 +1144,7 @@ function resolveAnswer(ok, timeout, originEl, tl) {
     if (isMobile()) correctBtn && correctBtn.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
     else fb.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "nearest" });
   }, 250);
-  if (Q.opts.blitz) { const tok = Q.token; setTimeout(() => { if (Q && Q.token === tok) continueAfterQuestion(); }, ok ? 900 : 1500); }
+  if (Q.opts.blitz) { const tok = Q.token; setTimeout(() => { if (Q && Q.token === tok && !$("report-modal").classList.contains("open")) continueAfterQuestion(); }, (ok ? 900 : 1500) + (Q.q.explanation ? 1200 : 0)); }
 }
 
 function continueAfterQuestion() {
@@ -1159,19 +1209,46 @@ function bindModePicker(onPick) {
   }));
 }
 
+// ---------- FILTRO DIFFICOLTÀ ----------
+let setupCats = [], setupMusicCats = [];
+function curDiffs() {
+  const d = (saveData.diffs || []).filter((x) => [1, 2, 3].includes(x));
+  return d.length ? d : [1, 2, 3];
+}
+function diffPickerHtml() {
+  const on = curDiffs();
+  return `<div class="chip-row diff-picker" id="diff-picker">${[1, 2, 3].map((d) =>
+    `<button type="button" class="chip-btn diff-${d} ${on.includes(d) ? "on" : ""}" data-d="${d}">${LEVEL_NAMES[d]}</button>`).join("")}</div>`;
+}
+function bindDiffPicker(cats, section) {
+  const box = $("diff-picker");
+  box.querySelectorAll(".chip-btn").forEach((b) => b.addEventListener("click", () => {
+    const d = +b.dataset.d;
+    let cur = curDiffs();
+    cur = cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort();
+    if (!cur.length) { toast("Lascia almeno una difficoltà", "warn"); return; }
+    saveData.diffs = cur;
+    persist();
+    SFX.click();
+    box.querySelectorAll(".chip-btn").forEach((x) => x.classList.toggle("on", cur.includes(+x.dataset.d)));
+    document.querySelectorAll(".cat-tile small").forEach((el, i) => { if (cats[i]) el.textContent = Bank.count(cats[i], cur, section); });
+  }));
+}
+
 function setupSingle() {
   SFX.click();
   musicActive = false;
   $("setup-title").textContent = "Partita singola";
   let last = [];
   try { last = JSON.parse(localStorage.getItem("nexus_single_cats")) || []; } catch (e) {}
-  const names = QUIZ_DATA.map((c) => c.category);
+  setupCats = Bank.cats("quiz");
+  const names = setupCats.map((c) => c.category);
   last = last.filter((n) => names.includes(n));
   const initial = last.length ? last : names;
-  const cats = QUIZ_DATA.map((c, idx) => `
+  const cats = setupCats.map((c, idx) => `
     <label class="cat-tile stagger-item" style="--i:${idx + 3};${catStyle(c)}">
       <input type="checkbox" class="cat-check" value="${idx}" ${initial.includes(c.category) ? "checked" : ""}>
-      <span><b></b>${esc(c.category)}<small>${c.questions.length}</small></span>
+      <span><b></b>${esc(c.category)}<small>${Bank.count(c, curDiffs(), "quiz")}</small></span>
     </label>`).join("");
   $("setup-content").innerHTML = `
     <div class="setup-group stagger-item" style="--i:0">
@@ -1181,6 +1258,10 @@ function setupSingle() {
     <div class="setup-group stagger-item" style="--i:1">
       <span class="setting-label">Modalità</span>
       ${modePickerHtml(singleMode)}
+    </div>
+    <div class="setup-group stagger-item" style="--i:2">
+      <span class="setting-label">Difficoltà</span>
+      ${diffPickerHtml()}
     </div>
     <div class="setup-group stagger-item" style="--i:2">
       <div class="picker-head">
@@ -1193,6 +1274,7 @@ function setupSingle() {
       <div class="cat-checkboxes">${cats}</div>
     </div>`;
   bindModePicker((m) => (singleMode = m));
+  bindDiffPicker(setupCats, "quiz");
   $("start-game-btn").onclick = startSingle;
   showScreen("setup-screen");
 }
@@ -1203,11 +1285,12 @@ function toggleAllCats(on) {
 }
 
 // Prepara le domande per una partita da più categorie
-function buildRun(cats, mode, rounds) {
-  const unused = (cat) => cat.questions.filter((q) => !saveData.usedIds.includes(q.id)).map((q) => withMeta(q, cat));
+// opts.fresh: domande già scelte dal server (niente filtro locale delle già viste)
+function buildRun(cats, mode, rounds, opts = {}) {
+  const unused = (cat) => cat.questions.filter((q) => opts.fresh || !saveData.usedIds.includes(q.id)).map((q) => withMeta(q, cat));
   const need = mode === "classic" ? rounds : 12;
   let pool = cats.flatMap(unused);
-  if (pool.length < need) {
+  if (pool.length < need && !opts.fresh) {
     cats.forEach((c) => resetCategory(c, true));
     const recent = new Set(saveData.recent);
     pool = cats.flatMap(unused);
@@ -1246,33 +1329,62 @@ function buildRun(cats, mode, rounds) {
   return spreadCategories(out);
 }
 
-async function startRun({ name, cats, mode, music }) {
-  const questions = buildRun(cats, mode, +$("rounds-setting").value);
-  if (!questions.length) return toast("Nessuna domanda disponibile", "warn");
+// domande dal server se c'è la banca online, altrimenti dai file del gioco
+async function runQuestions(cats, mode, rounds, diffs, music) {
+  if (Bank.remote) {
+    try {
+      const qs = await Bank.run(cats, mode, rounds, diffs, music ? "music" : "quiz");
+      if (qs && qs.length) return { questions: qs, remote: true };
+    } catch (e) { /* rete giù: file locali */ }
+  }
+  const lv = diffs && diffs.length ? diffs : [1, 2, 3];
+  const local = cats.map((c) => (music ? MUSIC : QUIZ_DATA).find((x) => x.category === c.category)).filter(Boolean)
+    .map((c) => (lv.length === 3 ? c : { category: c.category, questions: c.questions.filter((q) => lv.includes(levelOf(q))) }))
+    .filter((c) => c.questions.length);
+  return { questions: buildRun(local, mode, rounds), remote: false };
+}
+
+async function startRun({ name, cats, mode, music, diffs }) {
+  const rounds = +$("rounds-setting").value;
+  const fx = mode === "blitz" ? "electric" : mode === "survival" ? "swords" : music ? "wave" : "shock";
+  const sub = music ? `Music Challenge · ${cats.length === 1 ? cats[0].category : "Sfida mista"}` : `Partita singola · ${cats.length >= 10 ? "tutti gli argomenti" : cats.length + (cats.length === 1 ? " argomento" : " argomenti")}`;
+  // caricamento e scelta delle domande in parallelo: nessuna attesa in più
+  const [got] = await Promise.all([runQuestions(cats, mode, rounds, diffs, music), showLoading(MODE_INFO[mode].name, sub, music ? "music" : mode, fx)]);
+  const questions = got.questions;
+  if (!questions.length) return toast("Nessuna domanda disponibile con questi filtri", "warn");
   setPlayerName(name, false);
   trackStart("single");
   singleState = {
     player: name, questions, index: 0, score: 0, correct: 0, answered: 0, streak: 0, bestStreak: 0,
-    powers: { fifty: true, time: true }, mode, music, categories: cats,
+    powers: { fifty: true, time: true }, mode, music, categories: cats, diffs, remote: got.remote, refill: null,
     lives: mode === "survival" ? { max: 3, left: 3 } : null,
     blitzEnd: 0, over: false,
   };
   if (!music) prefetchImages(questions.slice(0, 6));
   else questions.slice(0, 2).forEach(prefetchSong);
-  const fx = mode === "blitz" ? "electric" : mode === "survival" ? "swords" : music ? "wave" : "shock";
-  await showLoading(MODE_INFO[mode].name, music ? `Music Challenge · ${cats.length === 1 ? cats[0].category : "Sfida mista"}` : `Partita singola · ${questions.length > 50 ? "tutti gli argomenti" : cats.length + (cats.length === 1 ? " argomento" : " argomenti")}`, music ? "music" : mode, fx);
   if (mode === "blitz") singleState.blitzEnd = Date.now() + BLITZ_SECONDS * 1000 + 600;
   askNextSingle();
 }
 
 function startSingle() {
   const name = ($("single-player-name").value || "").trim() || "Giocatore 1";
-  const selected = [...document.querySelectorAll(".cat-check:checked")].map((el) => QUIZ_DATA[+el.value]);
+  const selected = [...document.querySelectorAll(".cat-check:checked")].map((el) => setupCats[+el.value]);
   if (!selected.length) return toast("Scegli almeno un argomento", "warn");
   try { localStorage.setItem("nexus_single_cats", JSON.stringify(selected.map((c) => c.category))); } catch (e) {}
   $("result-again-btn").onclick = setupSingle;
   $("result-again-btn").textContent = "Rigioca";
-  startRun({ name, cats: selected, mode: singleMode, music: false });
+  startRun({ name, cats: selected, mode: singleMode, music: false, diffs: curDiffs() });
+}
+
+function remoteTopUp(s) {
+  if (!s.refill) {
+    s.refill = Bank.more(s).catch(() => []).then((more) => {
+      const have = new Set(s.questions.map((q) => q.id));
+      s.questions.push(...more.filter((q) => !have.has(q.id)));
+      s.refill = null;
+    });
+  }
+  return s.refill;
 }
 
 const comboMult = (streak) => (streak >= 5 ? 2 : streak >= 3 ? 1.5 : 1);
@@ -1280,7 +1392,13 @@ const comboMult = (streak) => (streak >= 5 ? 2 : streak >= 3 ? 1.5 : 1);
 function askNextSingle() {
   const s = singleState;
   if (s.over) return;
+  // Survival e Blitz con la banca online: si chiedono altre domande prima di finirle
+  if (s.remote && s.mode !== "classic" && s.index >= s.questions.length - 5) remoteTopUp(s);
   if (s.index >= s.questions.length) {
+    if (s.remote && s.mode !== "classic" && !(s.lives && s.lives.left <= 0)) {
+      remoteTopUp(s).then(() => { if (s.over || singleState !== s) return; if (s.index < s.questions.length) askNextSingle(); else finishSingle(); });
+      return;
+    }
     // in Survival e Blitz, finite le domande si ricomincia il giro
     if (s.mode !== "classic" && !(s.lives && s.lives.left <= 0)) {
       const more = buildRun(s.categories, s.mode, 0).filter((q) => !s.questions.slice(-10).some((x) => x.id === q.id));
@@ -1390,14 +1508,65 @@ async function sbRpc(fn, body) {
   return res.json();
 }
 // Profilo online: nome + parola segreta. Stessa coppia su un altro dispositivo = stesso giocatore.
-async function claimProfile(name, secret) {
-  const id = await sbRpc("claim_name", { p_name: name, p_secret: secret, p_player: playerId() });
+async function claimProfile(name, secret, legacy) {
+  const body = { p_name: name, p_secret: secret, p_player: playerId() };
+  if (legacy) body.p_legacy = legacy;
+  const id = await sbRpc("claim_name", body);
   if (typeof id !== "string" || !/^p[a-z0-9]{6,40}$/.test(id)) throw new Error("BAD_ID");
   return id;
 }
-async function onlineTop(key, limit = 20) {
+
+// La password non viaggia e non resta salvata: si usa il suo hash SHA-256
+// (legato allo username, così due password uguali danno hash diversi).
+async function hashSecret(name, password) {
+  if (!(window.crypto && crypto.subtle)) throw new Error("NO_CRYPTO");
+  const data = new TextEncoder().encode(`nexus-arena|${String(name).trim().toLowerCase()}|${password}`);
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return "h1_" + [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+const isHashed = (s) => typeof s === "string" && s.startsWith("h1_");
+
+// Accesso con hash; gli account nati prima dell'hash si aggiornano da soli (una volta sola)
+async function loginWithPassword(name, password) {
+  const hash = await hashSecret(name, password);
+  try {
+    return { id: await claimProfile(name, hash), secret: hash };
+  } catch (e) {
+    if (!/WRONG_SECRET/.test(e.message)) throw e;
+  }
+  try {
+    return { id: await claimProfile(name, hash, password), secret: hash };
+  } catch (e) {
+    // database non ancora aggiornato allo Step 1: si entra alla vecchia maniera
+    if (/PGRST202|^404/.test(e.message)) return { id: await claimProfile(name, password), secret: password };
+    throw e;
+  }
+}
+
+// all'avvio: chi ha ancora la password in chiaro nel telefono passa all'hash
+async function migrateSecret() {
+  if (!onlineEnabled() || !saveData.secret || isHashed(saveData.secret) || saveData.guest || !saveData.playerName) return;
+  try {
+    const r = await loginWithPassword(saveData.playerName, saveData.secret);
+    if (isHashed(r.secret)) {
+      saveData.secret = r.secret;
+      saveData.playerId = r.id;
+      persist();
+    }
+  } catch (e) { /* si riprova al prossimo avvio */ }
+}
+let lbScope = "sempre";   // "sempre" oppure "settimana"
+async function onlineTop(key, limit = 20, scope = "sempre") {
   if (!onlineEnabled()) return null;
   try {
+    if (key === "streak") {
+      const rows = await sbRpc("streak_board", { p_scope: scope, p_limit: limit });
+      return rows.map((r) => ({ id: r.id, name: r.name, score: r.score }));
+    }
+    if (scope === "settimana" && key !== "wins") {
+      const rows = await sbRpc("weekly_board", { p_mode: key, p_limit: limit });
+      return rows.map((r) => ({ id: r.id, name: r.name, score: r.score, date: r.at }));
+    }
     if (key === "wins") {
       const rows = await sbGet(`wins?select=name,wins,updated_at&order=wins.desc,updated_at.asc&limit=${limit}`);
       return rows.map((r) => ({ id: "n:" + r.name, name: r.name, score: r.wins, date: r.updated_at }));
@@ -1407,17 +1576,21 @@ async function onlineTop(key, limit = 20) {
   } catch (e) { return null; }
 }
 // Salva il punteggio: online resta sempre il record migliore di questo dispositivo
-async function onlineSubmit(key, name, score) {
+async function onlineSubmit(key, name, score, streak = 0) {
   if (!onlineEnabled() || score <= 0) return null;
   try {
     if (saveData.guest) return { error: "guest" };
     if (!saveData.secret) return { error: "secret" };
-    let best;
+    let best, week = null;
+    const auth = { p_name: saveData.playerName, p_secret: saveData.secret, p_mode: key, p_score: Math.round(score) };
     try {
-      best = await sbRpc("submit_score_v2", { p_name: saveData.playerName, p_secret: saveData.secret, p_mode: key, p_score: Math.round(score) });
+      const r = await sbRpc("submit_score_v3", { ...auth, p_streak: streak });
+      best = r.best;
+      week = r.week_best;
     } catch (e) {
       if (/WRONG_SECRET/.test(e.message)) return { error: "secret" };
-      throw e;
+      if (!/PGRST202|^404/.test(e.message)) throw e;
+      best = await sbRpc("submit_score_v2", auth);    // database non ancora allo Step 1
     }
     const list = await onlineTop(key, 100);
     const pos = list ? list.findIndex((e) => e.id === playerId()) + 1 : 0;
@@ -1435,11 +1608,12 @@ async function onlineAddWin(name) {
 }
 
 // ---------- PAGINA CLASSIFICHE CON PREMIAZIONE ----------
-const BOARD_KEYS = ["single_classic", "single_survival", "single_blitz", "music_classic", "music_survival", "music_blitz", "wins", "players", "topics"];
+const BOARD_KEYS = ["single_classic", "single_survival", "single_blitz", "music_classic", "music_survival", "music_blitz", "streak", "wins", "players", "topics"];
+const SCOPED_KEYS = (k) => k !== "wins" && !STATS_KEYS.has(k);
 const STATS_KEYS = new Set(["players", "topics"]);
 let lbKey = "single_classic";
 let ceremonyToken = 0;
-const boardLabel = (k) => (k === "wins" ? "Vittorie" : k === "players" ? "Giocatori" : k === "topics" ? "Argomenti" : modeLabel(k));
+const boardLabel = (k) => (k === "streak" ? "Serie migliore" : k === "wins" ? "Vittorie" : k === "players" ? "Giocatori" : k === "topics" ? "Argomenti" : modeLabel(k));
 const initials = (n) => String(n || "?").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";
 
 function openLeaderboard(key) {
@@ -1450,6 +1624,15 @@ function openLeaderboard(key) {
     if (lbKey === b.dataset.k) return;
     lbKey = b.dataset.k;
     $("lb-tabs").querySelectorAll(".chip-btn").forEach((x) => x.classList.toggle("on", x === b));
+    SFX.click();
+    renderLeaderboardPage(true);
+  }));
+  $("lb-scope").innerHTML = [["sempre", "Di sempre"], ["settimana", "Questa settimana"]].map(([k, l]) =>
+    `<button type="button" class="chip-btn ${k === lbScope ? "on" : ""}" data-scope="${k}">${l}</button>`).join("");
+  $("lb-scope").querySelectorAll(".chip-btn").forEach((b) => b.addEventListener("click", () => {
+    if (lbScope === b.dataset.scope) return;
+    lbScope = b.dataset.scope;
+    $("lb-scope").querySelectorAll(".chip-btn").forEach((x) => x.classList.toggle("on", x === b));
     SFX.click();
     renderLeaderboardPage(true);
   }));
@@ -1470,7 +1653,7 @@ function podiumHtml(top, me) {
       <div class="podium-player ${e ? "" : "empty"} ${isMe ? "me" : ""}">
         <div class="avatar">${e ? esc(initials(e.name)) : "?"}</div>
         <div class="p-name">${e ? esc(e.name) : "Libero"}</div>
-        <div class="p-score">${e ? e.score + (lbKey === "wins" ? ` <small>${e.score === 1 ? "vittoria" : "vittorie"}</small>` : "") : "&nbsp;"}</div>
+        <div class="p-score">${e ? e.score + (lbKey === "wins" ? ` <small>${e.score === 1 ? "vittoria" : "vittorie"}</small>` : lbKey === "streak" ? " <small>di fila</small>" : "") : "&nbsp;"}</div>
       </div>
       <div class="podium-block"><span>${rank}</span></div>
     </div>`;
@@ -1522,6 +1705,7 @@ async function renderLeaderboardPage(replay = true) {
   const tok = ++ceremonyToken;
   const stage = $("ceremony"), status = $("lb-status");
   const statsMode = STATS_KEYS.has(lbKey);
+  $("lb-scope").classList.toggle("hidden", !SCOPED_KEYS(lbKey));
   stage.classList.toggle("hidden", statsMode);
   $("lb-rest").classList.toggle("hidden", statsMode);
   $("lb-stats").classList.toggle("hidden", !statsMode);
@@ -1539,13 +1723,13 @@ async function renderLeaderboardPage(replay = true) {
   }
   stage.classList.remove("idle");
   status.textContent = "Carico la classifica...";
-  const list = await onlineTop(lbKey, 20);
+  const list = await onlineTop(lbKey, 20, lbScope);
   if (tok !== ceremonyToken) return;
   if (!list) { status.textContent = "Classifica non raggiungibile. Riprova tra poco."; return; }
-  status.textContent = list.length ? "" : "Nessun punteggio ancora.";
+  status.textContent = list.length ? "" : lbScope === "settimana" && SCOPED_KEYS(lbKey) ? "Nessun punteggio questa settimana: il podio è libero." : "Nessun punteggio ancora.";
   const me = playerId();
   $("podium").innerHTML = podiumHtml(list.slice(0, 3), me);
-  $("champion-banner").textContent = lbKey === "wins" ? "Re dell'arena" : "Campione";
+  $("champion-banner").textContent = lbKey === "wins" ? "Re dell'arena" : lbKey === "streak" ? "Inarrestabile" : lbScope === "settimana" ? "Campione della settimana" : "Campione";
   $("lb-rest").innerHTML = list.slice(3).map((e, i) => `
     <li style="--i:${i}" class="${e.id === me ? "me" : ""}"><span class="rank">${i + 4}</span><span class="lb-name">${esc(e.name)}</span><span class="lb-score">${e.score}</span></li>`).join("");
   void stage.offsetWidth;
@@ -1622,10 +1806,11 @@ async function renderStatsTab(tok) {
     if (teams) box.innerHTML += `<article class="pcard teams" style="--i:${profiles.length}"><header><div><strong>Squadre bilanciate</strong><small>in base alla precisione</small></div></header>
       <div class="teams-grid">${teams.map((t, i) => `<div><em>Squadra ${i ? "B" : "A"} · ${t.avg}%</em>${t.list.map((p) => `<span class="tchip">${esc(p.name)}</span>`).join("")}</div>`).join("")}</div></article>`;
   } else {
-    const allCats = [...QUIZ_DATA, ...MUSIC].map((c) => c.category);
+    const catList = [...Bank.cats("quiz"), ...Bank.cats("music")];
+    const allCats = catList.map((c) => c.category);
     box.innerHTML = `<ol class="topic-list">${allCats.map((cat, i) => {
       const l = leaders[cat];
-      const c = [...QUIZ_DATA, ...MUSIC].find((x) => x.category === cat);
+      const c = catList.find((x) => x.category === cat);
       return `<li style="--i:${i};${catStyle(c)}" class="${l && isMe(l) ? "me" : ""}"><span class="t-cat">${esc(cat)}</span>
         ${l ? `<span class="t-lead">${esc(l.name)}</span><span class="t-acc">${Math.round(l.r * 100)}%</span>` : `<span class="t-lead muted">Nessun re</span><span class="t-acc"></span>`}</li>`;
     }).join("")}</ol>`;
@@ -1704,7 +1889,7 @@ function finishSingle() {
     box.style.setProperty("--i", 2);
     box.innerHTML = `<span class="setting-label">Classifica online · ${esc(modeLabel(key))}</span><p class="lb-empty">Invio del punteggio...</p>`;
     $("result-details").appendChild(box);
-    onlineSubmit(key, s.player, s.score).then(async (r) => {
+    onlineSubmit(key, s.player, s.score, s.bestStreak).then(async (r) => {
       const list = await onlineTop(key, 5);
       const note = !r ? "Punteggio non inviato, riprova più tardi."
         : r.error === "guest" ? "Ospite: punteggio non salvato."
@@ -1726,13 +1911,14 @@ function setupMusic() {
   $("setup-title").textContent = "Music Challenge";
   let last = [];
   try { last = JSON.parse(localStorage.getItem("nexus_music_packs")) || []; } catch (e) {}
-  const names = MUSIC.map((c) => c.category);
+  setupMusicCats = Bank.cats("music");
+  const names = setupMusicCats.map((c) => c.category);
   last = last.filter((n) => names.includes(n));
   const initial = last.length ? last : names;
-  const tiles = MUSIC.map((c, idx) => `
+  const tiles = setupMusicCats.map((c, idx) => `
     <label class="cat-tile stagger-item" style="--i:${idx + 3};${catStyle(c)}">
       <input type="checkbox" class="music-pack-check" value="${idx}" ${initial.includes(c.category) ? "checked" : ""}>
-      <span><b></b>${esc(c.category)}<small>${c.questions.length}</small></span>
+      <span><b></b>${esc(c.category)}<small>${Bank.count(c, curDiffs(), "music")}</small></span>
     </label>`).join("");
 
   $("setup-content").innerHTML = `
@@ -1743,6 +1929,10 @@ function setupMusic() {
     <div class="setup-group stagger-item" style="--i:1">
       <span class="setting-label">Modalità</span>
       ${modePickerHtml(musicMode)}
+    </div>
+    <div class="setup-group stagger-item" style="--i:2">
+      <span class="setting-label">Difficoltà</span>
+      ${diffPickerHtml()}
     </div>
     <div class="setup-group stagger-item" style="--i:2">
       <div class="picker-head">
@@ -1758,6 +1948,7 @@ function setupMusic() {
       <div class="vol-control"><span class="setting-label">Volume anteprime</span><input type="range" class="vol-range" min="0" max="100" step="5" aria-label="Volume"><span class="vol-value"></span></div>
     </div>`;
   bindModePicker((m) => (musicMode = m));
+  bindDiffPicker(setupMusicCats, "music");
   initVolumeControls();
   $("start-game-btn").onclick = startMusic;
   showScreen("setup-screen");
@@ -1770,12 +1961,12 @@ function toggleMusicPacks(on) {
 
 function startMusic() {
   const name = ($("music-player-name").value || "").trim() || "Giocatore 1";
-  const packs = [...document.querySelectorAll(".music-pack-check:checked")].map((el) => MUSIC[+el.value]);
+  const packs = [...document.querySelectorAll(".music-pack-check:checked")].map((el) => setupMusicCats[+el.value]);
   if (!packs.length) return toast("Scegli almeno un genere", "warn");
   try { localStorage.setItem("nexus_music_packs", JSON.stringify(packs.map((p) => p.category))); } catch (e) {}
   $("result-again-btn").onclick = setupMusic;
   $("result-again-btn").textContent = "Rigioca";
-  startRun({ name, cats: packs, mode: musicMode, music: true });
+  startRun({ name, cats: packs, mode: musicMode, music: true, diffs: curDiffs() });
 }
 
 // =========================================================
@@ -1835,6 +2026,7 @@ async function startTournament() {
     count /= 2;
     rounds.push(Array.from({ length: count }, () => ({ p: [null, null], s: [0, 0], w: null })));
   }
+  if (Bank.remote) await Promise.race([Bank.fillPool(), sleep(2500)]);
   trackStart("tournament");
   tournamentState = { rounds, rIdx: 0, mIdx: 0, players };
   $("result-again-btn").onclick = setupTournament;
@@ -1976,6 +2168,7 @@ async function playTournamentMatch() {
 // =========================================================
 let jeopardyState = {};
 const JEO_VALUES = [100, 200, 300, 400, 500];
+let jeoCats = [];
 
 const JEO_MAX_CATS = 6;
 const JEO_MIN_CATS = 2;
@@ -1987,9 +2180,10 @@ function setupJeopardy() {
   $("setup-title").textContent = "Configura Jeopardy";
   let last = [];
   try { last = JSON.parse(localStorage.getItem("nexus_jeo_cats")) || []; } catch (e) {}
-  const validNames = new Set(QUIZ_DATA.map((c) => c.category));
+  jeoCats = Bank.cats("quiz");
+  const validNames = new Set(jeoCats.map((c) => c.category));
   last = last.filter((n) => validNames.has(n));
-  const initial = last.length >= JEO_MIN_CATS ? last : (PRESETS[0] ? PRESETS[0].cats : QUIZ_DATA.slice(0, 6).map((c) => c.category));
+  const initial = last.length >= JEO_MIN_CATS ? last : (PRESETS[0] ? PRESETS[0].cats : jeoCats.slice(0, 6).map((c) => c.category));
 
   const presetBtns = PRESETS.map((p, i) => `
     <button type="button" class="preset-btn stagger-item" style="--i:${i};--cat1:${RARITY[(i + 2) % RARITY.length][0]};--cat2:${RARITY[(i + 2) % RARITY.length][1]}" data-preset="${i}">
@@ -1999,7 +2193,7 @@ function setupJeopardy() {
       <span>Casuale</span><small>6 a sorpresa</small>
     </button>`;
 
-  const tiles = QUIZ_DATA.map((c, idx) => `
+  const tiles = jeoCats.map((c, idx) => `
     <label class="cat-tile stagger-item" style="--i:${idx};${catStyle(c)}">
       <input type="checkbox" class="jeo-cat" value="${esc(c.category)}" ${initial.includes(c.category) ? "checked" : ""}>
       <span><b></b>${esc(c.category)}</span>
@@ -2073,7 +2267,7 @@ function applyJeoPreset(btn) {
   let cats;
   if (key === "random") {
     let tries = 0;
-    do { cats = shuffle(QUIZ_DATA.map((c) => c.category)).slice(0, JEO_MAX_CATS); tries++; }
+    do { cats = shuffle(jeoCats.map((c) => c.category)).slice(0, JEO_MAX_CATS); tries++; }
     while (tries < 10 && cats.slice().sort().join("|") === lastPicks.jeoRandom);
     lastPicks.jeoRandom = cats.slice().sort().join("|");
   } else cats = PRESETS[+key].cats;
@@ -2107,12 +2301,16 @@ async function startJeopardy() {
   if (names.length < JEO_MIN_CATS) return toast(`Scegli almeno ${JEO_MIN_CATS} argomenti`, "warn");
   try { localStorage.setItem("nexus_jeo_cats", JSON.stringify(names)); } catch (e) {}
   // l'ordine delle colonne cambia a ogni partita
-  const categories = shuffle(QUIZ_DATA.filter((c) => names.includes(c.category)));
+  const categories = shuffle((jeoCats.length ? jeoCats : QUIZ_DATA).filter((c) => names.includes(c.category)));
   const used = new Set();
+  let remoteCols = null;
+  if (Bank.remote) { try { remoteCols = await Bank.jeopardy(categories); } catch (e) { remoteCols = null; } }
 
-  const board = categories.map((cat) => JEO_VALUES.map((val) => {
-    let q = pickQuestions(cat, { count: 1, diff: val, exclude: used })[0];
-    if (!q) q = pickQuestions(cat, { count: 1, exclude: used })[0];
+  const board = categories.map((cat) => JEO_VALUES.map((val, row) => {
+    let q = remoteCols && remoteCols[cat.category] ? remoteCols[cat.category][row] : null;
+    const local = QUIZ_DATA.find((c) => c.category === cat.category);
+    if (!q && local) q = pickQuestions(local, { count: 1, diff: val, exclude: used })[0];
+    if (!q && local) q = pickQuestions(local, { count: 1, exclude: used })[0];
     if (q) used.add(q.id);
     return { category: cat.category, style: catStyle(cat), value: val, question: q, used: !q, dailyDouble: false };
   }));
@@ -2301,7 +2499,7 @@ async function confirmName() {
   }
   if (onlineEnabled()) {
     const secret = String($("secret-input").value || "");
-    if (secret.length < 4) {
+    if (secret.length < 4 || secret.length > 64) {
       toast("La password deve avere almeno 4 caratteri", "warn");
       $("secret-input").focus();
       return;
@@ -2312,15 +2510,16 @@ async function confirmName() {
     btn.textContent = "Controllo...";
     const before = playerId();
     try {
-      const id = await claimProfile(name, secret);
+      const { id, secret: stored } = await loginWithPassword(name, secret);
       saveData.playerId = id;
-      saveData.secret = secret;
+      saveData.secret = stored;
       saveData.guest = false;
       setPlayerName(name, false);
       toast(id !== before ? `Bentornato, ${name}!` : `Benvenuto, ${name}!`, "good");
     } catch (e) {
       if (/WRONG_SECRET/.test(e.message)) toast("Password sbagliata per questo username", "bad", 3200);
       else if (/SECRET_INVALID/.test(e.message)) toast("Password non valida (4-64 caratteri)", "warn");
+      else if (/NO_CRYPTO/.test(e.message)) toast("Browser troppo vecchio per l'accesso: aggiornalo", "bad", 4000);
       else if (/PGRST202|^404/.test(e.message)) toast("Database da aggiornare: su Supabase manca lo script 2b del README", "bad", 5000);
       else if (/Failed to fetch|NetworkError|Load failed/i.test(e.message)) toast("Connessione non riuscita, riprova tra poco", "warn");
       else toast(`Errore dal database: ${e.message.slice(0, 120)}`, "bad", 6000);
@@ -2371,6 +2570,8 @@ window.addEventListener("DOMContentLoaded", () => {
   updateNavIndicator(0);
   $("name-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("secret-wrap").classList.contains("hidden") ? confirmName() : $("secret-input").focus(); });
   $("secret-input").addEventListener("keydown", (e) => { if (e.key === "Enter") confirmName(); });
+  Bank.init();
+  migrateSecret();
   if (!saveData.playerName || saveData.guest) openNameModal(false, "new");
   else if (onlineEnabled() && !saveData.secret) openNameModal(false, "protect");
   else setTimeout(() => toast(`Bentornato, ${saveData.playerName}!`, "info", 2000), 500);

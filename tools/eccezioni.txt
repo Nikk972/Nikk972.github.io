@@ -1,0 +1,15 @@
+# Segnalazioni già controllate a mano: il controllo non le mostra più.
+# Formato: CODICE id [altro_id]   # motivo
+A01 ita10 ita24   # lago più grande e lago più profondo: fatti diversi
+A01 mem21 mem58   # parola dell'anno Oxford e Dictionary.com: classifiche diverse
+A01 mit06 mit43   # Medusa e Minotauro: eroi diversi
+A01 spo32 spo38   # pallavolo e basket: sport diversi
+A03 rit42         # l'album di Ghali si intitola davvero «Album»
+A04 art09         # nomi propri: lunghezza naturale
+A04 hip16
+A04 hip60
+A04 pop44
+A04 pop53
+A04 rit38
+A04 und42
+A04 vid18

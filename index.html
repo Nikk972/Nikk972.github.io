@@ -248,8 +248,7 @@
       <h2 class="section-title">Classifiche</h2>
       <div class="lb-controls">
         <div class="lb-scope" id="lb-scope">
-          <button type="button" class="chip-btn" data-scope="online">Online</button>
-          <button type="button" class="chip-btn" data-scope="local">Questo dispositivo</button>
+
         </div>
         <div class="lb-tabs" id="lb-tabs"></div>
       </div>
@@ -298,6 +297,20 @@
   </div>
 
   <!-- CARICAMENTO PARTITA -->
+  <!-- SEGNALA ERRORE -->
+  <div id="report-modal" class="modal" onclick="handleBackdropClick(event, 'report-modal')">
+    <div class="modal-box">
+      <h3>Segnala errore</h3>
+      <p class="report-q" id="report-question"></p>
+      <div class="chip-row" id="report-reasons"></div>
+      <textarea id="report-note" rows="3" maxlength="300" placeholder="Cosa non va? (facoltativo)"></textarea>
+      <div class="actions-row">
+        <button class="btn-secondary btn-sm" type="button" onclick="document.getElementById('report-modal').classList.remove('open')">Annulla</button>
+        <button class="btn-primary btn-sm" type="button" id="report-send-btn" onclick="sendReport()">Invia</button>
+      </div>
+    </div>
+  </div>
+
   <div id="rt-invite" class="rt-invite hidden" role="dialog" aria-live="polite"></div>
   <div id="rt-count" class="rt-count hidden" aria-hidden="true"></div>
   <div id="loading" class="loading hidden" aria-live="polite"></div>
@@ -349,6 +362,7 @@
   <script src="musica.js"></script>
   <script src="online.js"></script>
   <script src="game.js"></script>
+  <script src="banca.js"></script>
   <script src="sfida.js"></script>
 </body>
 </html>
