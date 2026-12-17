@@ -49,7 +49,7 @@ const DATA_VERSION = 2;
 function defaultSave() {
   return {
     usedIds: [], cycles: {}, hallOfFame: {}, bestSingle: 0, records: {}, sound: false,
-    dataVersion: DATA_VERSION, playerName: "", volume: 0.5, recent: [], leaderboard: {}, secret: "",
+    dataVersion: DATA_VERSION, playerName: "", volume: 0.5, recent: [], leaderboard: {}, secret: "", guest: false,
   };
 }
 function normalizeSave(d) {
@@ -710,7 +710,6 @@ function resetCategory(cat, silent = false) {
   saveData.usedIds = saveData.usedIds.filter((id) => !ids.has(id));
   saveData.cycles[cat.category] = (saveData.cycles[cat.category] || 1) + 1;
   persist();
-  if (!silent) toast(`Nuovo ciclo per «${cat.category}»: domande rimescolate`, "warn");
 }
 
 // Restituisce `count` domande non ancora usate (copie con categoria), rimescolate
@@ -1096,9 +1095,9 @@ let musicMode = "classic";
 const BLITZ_SECONDS = 60;
 
 const MODE_INFO = {
-  classic: { name: "Classica", desc: () => `${$("rounds-setting").value} domande, sempre più difficili` },
-  survival: { name: "Survival", desc: () => "3 vite, fino all'ultima" },
-  blitz: { name: "Blitz", desc: () => `${BLITZ_SECONDS} secondi a tutta velocità` },
+  classic: { name: "Classica", desc: () => `${$("rounds-setting").value} domande` },
+  survival: { name: "Survival", desc: () => "3 vite" },
+  blitz: { name: "Blitz", desc: () => `${BLITZ_SECONDS} secondi` },
 };
 const modeKey = (music, mode) => `${music ? "music" : "single"}_${mode}`;
 const modeLabel = (key) => {
@@ -1172,7 +1171,6 @@ function buildRun(cats, mode, rounds) {
   let pool = cats.flatMap(unused);
   if (pool.length < need) {
     cats.forEach((c) => resetCategory(c, true));
-    toast("Nuovo ciclo: le domande scelte tornano disponibili, prima quelle che non vedi da più tempo", "warn", 3200);
     const recent = new Set(saveData.recent);
     pool = cats.flatMap(unused);
     const fresh = pool.filter((q) => !recent.has(q.id));
@@ -1352,6 +1350,7 @@ async function onlineTop(key, limit = 20) {
 async function onlineSubmit(key, name, score) {
   if (!onlineEnabled() || score <= 0) return null;
   try {
+    if (saveData.guest) return { error: "guest" };
     if (!saveData.secret) return { error: "secret" };
     let best;
     try {
@@ -1366,7 +1365,7 @@ async function onlineSubmit(key, name, score) {
   } catch (e) { return null; }
 }
 async function onlineAddWin(name) {
-  if (!onlineEnabled() || !name) return;
+  if (!onlineEnabled() || !name || (saveData.guest && name === saveData.playerName)) return;
   try { await sbRpc("add_win", { p_name: name }); } catch (e) {}
 }
 
@@ -1419,7 +1418,7 @@ async function renderLeaderboardPage(replay = true) {
   $("podium").innerHTML = podiumHtml([], null);
   $("lb-rest").innerHTML = "";
   if (!onlineEnabled()) {
-    status.textContent = "La classifica online non è ancora collegata: segui i passaggi del README per attivare Supabase (gratis e open source).";
+    status.textContent = "Classifica online non collegata.";
     void stage.offsetWidth; stage.classList.add("play", "idle");
     return;
   }
@@ -1427,8 +1426,8 @@ async function renderLeaderboardPage(replay = true) {
   status.textContent = "Carico la classifica...";
   const list = await onlineTop(lbKey, 20);
   if (tok !== ceremonyToken) return;
-  if (!list) { status.textContent = "Classifica non raggiungibile in questo momento. Riprova tra poco."; return; }
-  status.textContent = list.length ? "" : "Ancora nessun punteggio in questa classifica: il podio è libero!";
+  if (!list) { status.textContent = "Classifica non raggiungibile. Riprova tra poco."; return; }
+  status.textContent = list.length ? "" : "Nessun punteggio ancora.";
   const me = playerId();
   $("podium").innerHTML = podiumHtml(list.slice(0, 3), me);
   $("champion-banner").textContent = lbKey === "wins" ? "Re dell'arena" : "Campione";
@@ -1514,9 +1513,10 @@ function finishSingle() {
     $("result-details").appendChild(box);
     onlineSubmit(key, s.player, s.score).then(async (r) => {
       const list = await onlineTop(key, 5);
-      const note = !r ? "Non sono riuscito a inviare il punteggio: riprova più tardi."
-        : r.error === "secret" ? "Punteggio non inviato: conferma nome e parola segreta da «Classifiche → Cambia nome»."
-        : r.kept ? "Il tuo record online in questa modalità è già più alto."
+      const note = !r ? "Punteggio non inviato, riprova più tardi."
+        : r.error === "guest" ? "Ospite: punteggio non salvato."
+        : r.error === "secret" ? "Punteggio non inviato: rientra con username e password da Classifiche."
+        : r.kept ? "Il tuo record è già più alto."
         : r.pos ? `Sei #${r.pos} nella classifica online!` : "Punteggio inviato.";
       const mine = playerId();
       box.innerHTML = `<span class="setting-label">Classifica online · ${esc(modeLabel(key))}</span><p class="lb-note">${esc(note)}</p>
@@ -1864,7 +1864,7 @@ function updateJeoCatCounter() {
 function onJeoCatChange(e) {
   if (e.target.checked && selectedJeoCats().length > JEO_MAX_CATS) {
     e.target.checked = false;
-    toast(`Massimo ${JEO_MAX_CATS} argomenti: togline uno prima`, "warn");
+    toast(`Massimo ${JEO_MAX_CATS} argomenti`, "warn");
     return;
   }
   SFX.click();
@@ -2062,7 +2062,7 @@ function setPlayerName(name, announce = true) {
   saveData.playerName = clean;
   try { localStorage.setItem("nexus_last_name", clean); } catch (e) {}
   persist();
-  if (announce) toast(`Benvenuto in arena, ${clean}!`, "good");
+  if (announce) toast(`Benvenuto, ${clean}!`, "good");
   return true;
 }
 // mode: "new" primo avvio, "change" cambio nome / accesso da altro dispositivo, "protect" nome già in uso senza parola segreta
@@ -2072,34 +2072,37 @@ function openNameModal(canClose = false, mode) {
   m.dataset.closable = canClose ? "1" : "";
   m.dataset.mode = mode;
   const online = onlineEnabled();
-  $("name-input").value = saveData.playerName || "";
+  $("name-input").value = saveData.guest ? "" : saveData.playerName || "";
   $("secret-input").value = "";
   $("secret-wrap").classList.toggle("hidden", !online);
-  $("name-badge").textContent = mode === "protect" ? "Proteggi il tuo nome" : mode === "change" ? "Profilo" : "Nuovo giocatore";
-  $("name-title").textContent = mode === "protect" ? "Scegli una parola segreta" : mode === "change" ? "Cambia nome" : "Come ti chiami?";
-  $("name-text").textContent = !online
-    ? "Il nome compare nelle classifiche e nell'Albo d'Oro. Puoi cambiarlo quando vuoi da «Classifiche»."
-    : mode === "protect"
-      ? "Da ora il tuo nome in classifica è protetto da una parola segreta. Ti serve per usare lo stesso profilo su telefono e PC."
-      : "Nome nuovo: scegli tu la parola segreta. Nome già tuo: scrivi la tua parola segreta e ritrovi i tuoi record su questo dispositivo.";
+  $("name-badge").textContent = mode === "change" ? "Profilo" : "Giocatore";
+  $("name-title").textContent = mode === "protect" ? "Scegli una password" : mode === "change" ? "Cambia profilo" : "Username e password";
   $("name-close-btn").classList.toggle("hidden", !canClose);
   document.querySelectorAll(".modal.open").forEach((x) => x.classList.remove("open"));
   m.classList.add("open");
   setTimeout(() => $(mode === "protect" ? "secret-input" : "name-input").focus(), 350);
+}
+function enterAsGuest() {
+  saveData.guest = true;
+  saveData.playerName = "Ospite";
+  persist();
+  $("name-modal").classList.remove("open");
+  toast("Partita da ospite", "info");
+  if ($("leaderboard-screen").classList.contains("active")) renderLbFooter();
 }
 let nameBusy = false;
 async function confirmName() {
   if (nameBusy) return;
   const name = String($("name-input").value || "").trim().slice(0, 20);
   if (!name) {
-    toast("Scrivi un nome per entrare", "warn");
+    toast("Scrivi uno username", "warn");
     $("name-input").focus();
     return;
   }
   if (onlineEnabled()) {
     const secret = String($("secret-input").value || "");
     if (secret.length < 4) {
-      toast("La parola segreta deve avere almeno 4 caratteri", "warn");
+      toast("La password deve avere almeno 4 caratteri", "warn");
       $("secret-input").focus();
       return;
     }
@@ -2112,11 +2115,12 @@ async function confirmName() {
       const id = await claimProfile(name, secret);
       saveData.playerId = id;
       saveData.secret = secret;
+      saveData.guest = false;
       setPlayerName(name, false);
-      toast(id !== before ? `Bentornato, ${name}! Profilo ritrovato.` : `Benvenuto in arena, ${name}!`, "good");
+      toast(id !== before ? `Bentornato, ${name}!` : `Benvenuto, ${name}!`, "good");
     } catch (e) {
-      if (/WRONG_SECRET/.test(e.message)) toast("Questo nome è già preso: parola segreta sbagliata", "bad", 3200);
-      else if (/SECRET_INVALID/.test(e.message)) toast("Parola segreta non valida (4-64 caratteri)", "warn");
+      if (/WRONG_SECRET/.test(e.message)) toast("Password sbagliata per questo username", "bad", 3200);
+      else if (/SECRET_INVALID/.test(e.message)) toast("Password non valida (4-64 caratteri)", "warn");
       else if (/PGRST202|^404/.test(e.message)) toast("Database da aggiornare: su Supabase manca lo script 2b del README", "bad", 5000);
       else if (/Failed to fetch|NetworkError|Load failed/i.test(e.message)) toast("Connessione non riuscita, riprova tra poco", "warn");
       else toast(`Errore dal database: ${e.message.slice(0, 120)}`, "bad", 6000);
@@ -2128,7 +2132,10 @@ async function confirmName() {
       btn.disabled = false;
       btn.textContent = "Entra in arena";
     }
-  } else if (!setPlayerName(name)) return;
+  } else {
+    saveData.guest = false;
+    if (!setPlayerName(name)) return;
+  }
   $("name-modal").classList.remove("open");
   SFX.coin();
   if ($("leaderboard-screen").classList.contains("active")) renderLbFooter();
@@ -2160,11 +2167,11 @@ window.addEventListener("DOMContentLoaded", () => {
   initVolumeControls();
   const totalQ = [...QUIZ_DATA, ...MUSIC].reduce((a, c) => a + c.questions.length, 0);
   const sub = $("hero-subtitle");
-  if (sub) sub.textContent = `${totalQ.toLocaleString("it-IT")} domande rimescolate a ogni partita. Classica, Survival e Blitz, combo e power-up.`;
+  if (sub) sub.textContent = `${totalQ.toLocaleString("it-IT")} domande`;
   updateNavIndicator(0);
   $("name-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("secret-wrap").classList.contains("hidden") ? confirmName() : $("secret-input").focus(); });
   $("secret-input").addEventListener("keydown", (e) => { if (e.key === "Enter") confirmName(); });
-  if (!saveData.playerName) openNameModal(false, "new");
+  if (!saveData.playerName || saveData.guest) openNameModal(false, "new");
   else if (onlineEnabled() && !saveData.secret) openNameModal(false, "protect");
   else setTimeout(() => toast(`Bentornato, ${saveData.playerName}!`, "info", 2000), 500);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateNavIndicator());
