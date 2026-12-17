@@ -45,7 +45,7 @@
     <main id="menu-screen" class="screen active">
       <div class="hero">
         <h1>Scegli la tua <span>sfida</span></h1>
-        <p class="subtitle">475 domande rimescolate a ogni partita. Classica, Survival e Blitz, combo e power-up.</p>
+        <p class="subtitle" id="hero-subtitle">Domande rimescolate a ogni partita. Classica, Survival e Blitz, combo e power-up.</p>
       </div>
 
       <div class="modes-grid">
@@ -259,7 +259,7 @@
       <h3>Classifiche &amp; Albo</h3>
       <div id="stats-content"></div>
       <div class="actions-row">
-        <button class="btn-danger btn-sm" type="button" id="reset-history-btn" onclick="resetHistory()">Azzera domande usate</button>
+        <button class="btn-danger btn-sm" type="button" id="reset-history-btn" onclick="resetHistory()">Azzera domande</button>
         <button class="btn-secondary btn-sm" type="button" onclick="closeModals()">Chiudi</button>
       </div>
     </div>
@@ -267,6 +267,7 @@
 
   <script src="domande.js"></script>
   <script src="musica.js"></script>
+  <script src="online.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
