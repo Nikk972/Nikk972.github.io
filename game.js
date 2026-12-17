@@ -121,6 +121,9 @@ const SFX = {
   coin: () => { tone(988, 0.07, "square", 0.04); tone(1319, 0.16, "square", 0.04, 0.07); },
   win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.24, "triangle", 0.08, i * 0.12)),
   lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, 0.3, "triangle", 0.06, i * 0.18)),
+  zap: () => { for (let i = 0; i < 6; i++) tone(900 + Math.random() * 1600, 0.04, "sawtooth", 0.035, i * 0.05); },
+  clang: () => { tone(1568, 0.25, "square", 0.04, 0.18); tone(2093, 0.3, "triangle", 0.05, 0.2); tone(300, 0.08, "sawtooth", 0.04); },
+  flip: () => { tone(500, 0.06, "triangle", 0.05); tone(750, 0.06, "triangle", 0.05, 0.12); tone(1000, 0.1, "triangle", 0.05, 0.24); },
 };
 function toggleSound() {
   saveData.sound = !saveData.sound;
@@ -275,6 +278,112 @@ function floatPoints(fromEl, toEl, delta, onArrive) {
     { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.45)`, opacity: 0.85 },
   ], { duration: 1150, easing: "cubic-bezier(.5,0,.3,1)" });
   anim.onfinish = () => { el.remove(); onArrive && onArrive(); };
+}
+
+// ---------- EFFETTI AL CLIC (uno per modalità) ----------
+function boltPath(x1, y1, x2, y2, seg = 7, jit = 10) {
+  let d = `M${x1.toFixed(1)},${y1.toFixed(1)}`;
+  for (let i = 1; i < seg; i++) {
+    const t = i / seg;
+    d += ` L${(x1 + (x2 - x1) * t + (Math.random() - 0.5) * jit * 2).toFixed(1)},${(y1 + (y2 - y1) * t + (Math.random() - 0.5) * jit * 2).toFixed(1)}`;
+  }
+  return d + ` L${x2.toFixed(1)},${y2.toFixed(1)}`;
+}
+function swordSvg(len) {
+  // spada da cartone animato: contorno spesso, colori pieni
+  const L = len;
+  return `<svg viewBox="-26 ${-L} 52 ${L + 36}" width="${52 * (L + 36) / (L + 36) * 1}" height="${L + 36}" overflow="visible">
+    <polygon points="-8,-14 8,-14 8,${-L + 20} 0,${-L} -8,${-L + 20}" fill="#eaf6ff" stroke="#17163a" stroke-width="4" stroke-linejoin="round"/>
+    <line x1="-2" y1="-20" x2="-2" y2="${-L + 24}" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="-22" y="-18" width="44" height="10" rx="5" fill="#ffd23f" stroke="#17163a" stroke-width="4"/>
+    <rect x="-5" y="-8" width="10" height="26" rx="4" fill="#8a4dff" stroke="#17163a" stroke-width="4"/>
+    <circle cx="0" cy="24" r="7" fill="#ffd23f" stroke="#17163a" stroke-width="4"/>
+  </svg>`;
+}
+function starPoints(cx, cy, r1, r2, n) {
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 ? r2 : r1, a = (i * Math.PI) / n - Math.PI / 2;
+    pts.push(`${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`);
+  }
+  return pts.join(" ");
+}
+function playClickFx(el, kind) {
+  if (!el) return;
+  const hit = `hit-${kind}`;
+  el.classList.remove(hit); void el.offsetWidth; el.classList.add(hit);
+  setTimeout(() => el.classList.remove(hit), 900);
+  if (kind === "electric") SFX.zap(); else if (kind === "swords") SFX.clang(); else if (kind === "flip") SFX.flip(); else SFX.select();
+  if (REDUCED || kind === "flip") return;
+  const r = el.getBoundingClientRect();
+  const pad = kind === "swords" ? 70 : 44;
+  const W = r.width + pad * 2, H = r.height + pad * 2;
+  const layer = document.createElement("div");
+  layer.className = `fx-layer fx-${kind}`;
+  Object.assign(layer.style, { left: `${r.left - pad}px`, top: `${r.top - pad}px`, width: `${W}px`, height: `${H}px` });
+  document.body.appendChild(layer);
+  const bx = pad, by = pad, bw = r.width, bh = r.height;
+
+  if (kind === "electric") {
+    layer.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g class="bolts"></g></svg>`;
+    const g = layer.querySelector(".bolts");
+    const edgePoint = () => {
+      const side = Math.floor(Math.random() * 4), t = Math.random();
+      return side === 0 ? [bx + bw * t, by] : side === 1 ? [bx + bw, by + bh * t] : side === 2 ? [bx + bw * t, by + bh] : [bx, by + bh * t];
+    };
+    let frames = 0;
+    const draw = () => {
+      let html = "";
+      for (let i = 0; i < 6; i++) {
+        const [x1, y1] = edgePoint();
+        const ang = Math.atan2(y1 - (by + bh / 2), x1 - (bx + bw / 2)) + (Math.random() - 0.5) * 0.9;
+        const len = 22 + Math.random() * (pad - 8);
+        html += `<path d="${boltPath(x1, y1, x1 + Math.cos(ang) * len, y1 + Math.sin(ang) * len, 5, 7)}"/>`;
+      }
+      html += `<path class="core" d="${boltPath(bx + 6, by + bh * Math.random(), bx + bw - 6, by + bh * Math.random(), 10, 9)}"/>`;
+      g.innerHTML = html;
+      if (++frames < 9) setTimeout(draw, 55);
+      else g.innerHTML = "";
+    };
+    draw();
+  } else if (kind === "swords") {
+    const len = Math.max(90, Math.min(170, H * 0.82));
+    layer.innerHTML = `
+      <div class="sword sword-l">${swordSvg(len)}</div>
+      <div class="sword sword-r">${swordSvg(len)}</div>
+      <svg class="clang" viewBox="0 0 120 120"><polygon points="${starPoints(60, 60, 56, 22, 8)}"/></svg>
+      <svg class="slash" viewBox="0 0 ${W} ${H}"><path d="M${bx - 10},${by + bh + 6} Q${W / 2},${by - bh * 0.9} ${bx + bw + 10},${by + bh + 6}"/></svg>`;
+  } else if (kind === "shock") {
+    layer.innerHTML = `<span class="ring" style="inset:${pad}px"></span><span class="ring r2" style="inset:${pad}px"></span><span class="ring r3" style="inset:${pad}px"></span>`;
+  } else if (kind === "wave") {
+    layer.innerHTML = `<span class="ring" style="inset:${pad}px"></span><span class="ring r2" style="inset:${pad}px"></span>
+      <div class="mini-eq" style="left:${pad}px;right:${pad}px;top:${pad - 30}px">${"<i></i>".repeat(9)}</div>`;
+  } else if (kind === "clash") {
+    layer.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+      <polygon class="burst-star" points="${starPoints(W / 2, H / 2, Math.min(W, H * 2.2) / 2, Math.min(W, H * 2.2) / 3.4, 14)}"/>
+      ${Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2; const r1 = Math.max(bw, bh) / 2 + 6, r2 = r1 + 26; return `<line class="speed" x1="${(W / 2 + Math.cos(a) * r1).toFixed(1)}" y1="${(H / 2 + Math.sin(a) * r1 * 0.5).toFixed(1)}" x2="${(W / 2 + Math.cos(a) * r2).toFixed(1)}" y2="${(H / 2 + Math.sin(a) * r2 * 0.5).toFixed(1)}"/>`; }).join("")}
+    </svg>`;
+  }
+  setTimeout(() => layer.remove(), 950);
+}
+
+// ---------- CARICAMENTO PARTITA ----------
+async function showLoading(modeText, sub, cls, fx) {
+  if (REDUCED || window.NEXUS_FAST) return;
+  const el = $("loading");
+  const title = "NEXUS ARENA".split("").map((c, i) => (c === " " ? '<span class="gap"></span>' : `<span style="--i:${i}" class="${i > 5 ? "y" : ""}">${c}</span>`)).join("");
+  el.innerHTML = `<div class="ld-logo">${title}</div><div class="ld-tag">TRIVIA</div>
+    <div class="ld-mode ${cls}" id="ld-mode">${esc(modeText)}</div><div class="ld-sub">${esc(sub)}</div><div class="ld-bar"><i></i></div>`;
+  el.className = "loading";
+  SFX.whoosh();
+  await sleep(1250);
+  playClickFx($("ld-mode"), fx);
+  if (fx === "electric" || fx === "shock" || fx === "wave") setTimeout(() => { if ($("ld-mode")) playClickFx($("ld-mode"), fx); }, 480);
+  await sleep(900);
+  el.classList.add("out");
+  await sleep(420);
+  el.className = "loading hidden";
+  el.innerHTML = "";
 }
 
 // Sovrimpressione VS / Daily Double
@@ -645,6 +754,7 @@ function recordWin(name) {
   saveData.hallOfFame[clean] = (saveData.hallOfFame[clean] || 0) + 1;
   persist();
   updateHud(true);
+  onlineAddWin(clean);
 }
 
 // =========================================================
@@ -837,19 +947,17 @@ function usePowerFifty() {
   const btns = [...$("q-options").children];
   const wrong = shuffle(btns.filter((b) => !Q.options[+b.dataset.i].ok)).slice(0, 2);
   wrong.forEach((b, k) => setTimeout(() => { b.classList.add("eliminated"); b.disabled = true; SFX.click(); }, k * 180));
-  burstFromEl($("pw-fifty"), 18);
 }
 function usePowerTime() {
   if (!Q || Q.answered || !Q.opts.powerups || !Q.opts.powerups.time || !timerInterval) return;
   Q.opts.powerups.time = false;
   $("pw-time").disabled = true;
-  if (Q.opts.blitz) { Q.opts.blitz.addTime(10000); SFX.coin(); burstFromEl($("q-timer-wrap"), 18); return; }
+  if (Q.opts.blitz) { Q.opts.blitz.addTime(10000); SFX.coin(); return; }
   timeLeft += 10;
   Q.timerTotal = Math.max(Q.timerTotal, timeLeft);
   $("q-timer-wrap").classList.remove("urgent");
   renderTimer();
   SFX.coin();
-  burstFromEl($("q-timer-wrap"), 18);
 }
 
 // ---------- RISPOSTA ----------
@@ -864,7 +972,7 @@ async function selectChoice(i) {
   $("pw-fifty").disabled = true; $("pw-time").disabled = true;
   const chosen = btns[i];
   chosen.classList.add("picked");
-  SFX.select();
+  playClickFx(chosen, Q.opts.fx || "shock");
 
   await sleep(REDUCED ? 120 : 700);   // un attimo di suspense
   if (!Q || Q.token !== token) return;
@@ -1010,7 +1118,6 @@ function bindModePicker(onPick) {
     onPick(b.dataset.mode);
     document.querySelectorAll(".mode-pick .preset-btn").forEach((x) => x.classList.toggle("active", x === b));
     SFX.click();
-    burstFromEl(b, 16);
   }));
 }
 
@@ -1100,7 +1207,7 @@ function buildRun(cats, mode, rounds) {
   return spreadCategories(out);
 }
 
-function startRun({ name, cats, mode, music }) {
+async function startRun({ name, cats, mode, music }) {
   const questions = buildRun(cats, mode, +$("rounds-setting").value);
   if (!questions.length) return toast("Nessuna domanda disponibile", "warn");
   setPlayerName(name, false);
@@ -1112,6 +1219,8 @@ function startRun({ name, cats, mode, music }) {
   };
   if (!music) prefetchImages(questions.slice(0, 6));
   else questions.slice(0, 2).forEach(prefetchSong);
+  const fx = mode === "blitz" ? "electric" : mode === "survival" ? "swords" : music ? "wave" : "shock";
+  await showLoading(MODE_INFO[mode].name, music ? `Music Challenge · ${cats.length === 1 ? cats[0].category : "Sfida mista"}` : `Partita singola · ${questions.length > 50 ? "tutti gli argomenti" : cats.length + (cats.length === 1 ? " argomento" : " argomenti")}`, music ? "music" : mode, fx);
   if (mode === "blitz") singleState.blitzEnd = Date.now() + BLITZ_SECONDS * 1000 + 600;
   askNextSingle();
 }
@@ -1150,6 +1259,7 @@ function askNextSingle() {
     progress: s.mode === "classic" ? [s.index + 1, s.questions.length] : null,
     powerups: s.powers,
     lives: s.lives,
+    fx: s.mode === "blitz" ? "electric" : s.mode === "survival" ? "swords" : s.music ? "wave" : "shock",
     blitz: s.mode === "blitz" ? {
       total: BLITZ_SECONDS,
       end: () => s.blitzEnd,
@@ -1192,54 +1302,137 @@ function setResultMark(text, kind) {
   el.className = `result-trophy ${kind}`;
 }
 
-// ---------- CLASSIFICA ONLINE (Firebase Realtime Database, via REST) ----------
-const ONLINE_URL = (typeof ONLINE_CONFIG !== "undefined" && ONLINE_CONFIG.databaseURL || "").trim().replace(/\/+$/, "");
-const onlineEnabled = () => /^https:\/\/[^/]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(ONLINE_URL);
+// ---------- CLASSIFICA ONLINE (Supabase: open source, piano gratuito) ----------
+const ONLINE = typeof ONLINE_CONFIG !== "undefined" ? ONLINE_CONFIG : {};
+const SB_URL = String(ONLINE.supabaseUrl || "").trim().replace(/\/+$/, "");
+const SB_KEY = String(ONLINE.supabaseAnonKey || "").trim();
+const onlineEnabled = () => /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SB_URL) && SB_KEY.length > 20;
+// Funziona sia con la vecchia chiave "anon" (JWT) sia con la nuova "publishable" (sb_publishable_...)
+const sbHeaders = () => Object.assign({ apikey: SB_KEY, "Content-Type": "application/json" }, SB_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${SB_KEY}` } : {});
 function playerId() {
-  if (!saveData.playerId) {
+  if (!saveData.playerId || !/^p[a-z0-9]{6,40}$/.test(saveData.playerId)) {
     saveData.playerId = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     persist();
   }
   return saveData.playerId;
 }
-const onlineCache = {};
+async function sbGet(path) {
+  const res = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: sbHeaders(), cache: "no-store" });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+async function sbRpc(fn, body) {
+  const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: sbHeaders(), body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
 async function onlineTop(key, limit = 20) {
   if (!onlineEnabled()) return null;
   try {
-    const url = `${ONLINE_URL}/scores/${key}.json?orderBy=${encodeURIComponent('"score"')}&limitToLast=${limit}`;
-    const res = await fetch(url, { cache: "no-store" });
-    if (!res.ok) throw new Error(res.status);
-    const data = (await res.json()) || {};
-    const list = Object.entries(data).map(([id, e]) => ({ id, name: String(e.name || "?").slice(0, 20), score: +e.score || 0, date: e.ts || 0 }))
-      .sort((a, b) => b.score - a.score || a.date - b.date);
-    onlineCache[key] = list;
-    return list;
+    if (key === "wins") {
+      const rows = await sbGet(`wins?select=name,wins,updated_at&order=wins.desc,updated_at.asc&limit=${limit}`);
+      return rows.map((r) => ({ id: "n:" + r.name, name: r.name, score: r.wins, date: r.updated_at }));
+    }
+    const rows = await sbGet(`scores?select=player_id,name,score,updated_at&mode=eq.${encodeURIComponent(key)}&order=score.desc,updated_at.asc&limit=${limit}`);
+    return rows.map((r) => ({ id: r.player_id, name: r.name, score: r.score, date: r.updated_at }));
   } catch (e) { return null; }
 }
-// Salva solo se migliora il record di questo dispositivo in quella modalità
+// Salva il punteggio: online resta sempre il record migliore di questo dispositivo
 async function onlineSubmit(key, name, score) {
   if (!onlineEnabled() || score <= 0) return null;
-  const id = playerId();
   try {
-    const cur = await fetch(`${ONLINE_URL}/scores/${key}/${id}.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null));
-    if (cur && cur.score >= score && cur.name === name) return { kept: true };
-    const best = cur && cur.score > score ? cur.score : score;
-    const res = await fetch(`${ONLINE_URL}/scores/${key}/${id}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, score: best, ts: { ".sv": "timestamp" } }),
-    });
-    if (!res.ok) throw new Error(res.status);
+    const best = await sbRpc("submit_score", { p_player: playerId(), p_mode: key, p_name: name, p_score: Math.round(score) });
     const list = await onlineTop(key, 100);
-    const pos = list ? list.findIndex((e) => e.id === id) + 1 : 0;
-    return { saved: true, pos: pos > 0 ? pos : null };
+    const pos = list ? list.findIndex((e) => e.id === playerId()) + 1 : 0;
+    return { kept: +best > score, best: +best, pos: pos > 0 ? pos : null };
   } catch (e) { return null; }
 }
-function onlineListHtml(list, highlightId) {
-  if (!list) return `<p class="lb-empty">Classifica online non raggiungibile in questo momento.</p>`;
-  if (!list.length) return `<p class="lb-empty">Ancora nessun punteggio online: fai tu il primo!</p>`;
-  return `<ol class="lb-list">${list.slice(0, 20).map((e, i) => `
-    <li class="${e.id === highlightId ? "me" : ""}"><span class="rank rank-${i + 1}">${i + 1}</span><span class="lb-name">${esc(e.name)}</span><span class="lb-score">${e.score}</span></li>`).join("")}</ol>`;
+async function onlineAddWin(name) {
+  if (!onlineEnabled() || !name) return;
+  try { await sbRpc("add_win", { p_name: name }); } catch (e) {}
+}
+
+// ---------- PAGINA CLASSIFICHE CON PREMIAZIONE ----------
+const BOARD_KEYS = ["single_classic", "single_survival", "single_blitz", "music_classic", "music_survival", "music_blitz", "wins"];
+let lbKey = "single_classic";
+let ceremonyToken = 0;
+const boardLabel = (k) => (k === "wins" ? "Vittorie" : modeLabel(k));
+const initials = (n) => String(n || "?").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";
+
+function openLeaderboard(key) {
+  closeModals(false);
+  if (key && BOARD_KEYS.includes(key)) lbKey = key;
+  $("lb-tabs").innerHTML = BOARD_KEYS.map((k) => `<button type="button" class="chip-btn ${k === lbKey ? "on" : ""}" data-k="${k}">${esc(boardLabel(k))}</button>`).join("");
+  $("lb-tabs").querySelectorAll(".chip-btn").forEach((b) => b.addEventListener("click", () => {
+    if (lbKey === b.dataset.k) return;
+    lbKey = b.dataset.k;
+    $("lb-tabs").querySelectorAll(".chip-btn").forEach((x) => x.classList.toggle("on", x === b));
+    SFX.click();
+    renderLeaderboardPage(true);
+  }));
+  musicActive = false;
+  showScreen("leaderboard-screen");
+  updateNavIndicator(1);
+  renderLbFooter();
+  renderLeaderboardPage(true);
+}
+const openStatsModal = () => openLeaderboard();
+
+function podiumHtml(top, me) {
+  return [1, 0, 2].map((i) => {
+    const e = top[i];
+    const rank = i + 1;
+    const isMe = e && (e.id === me || (lbKey === "wins" && e.name === saveData.playerName));
+    return `<div class="podium-col p${rank}">
+      <div class="podium-player ${e ? "" : "empty"} ${isMe ? "me" : ""}">
+        <div class="avatar">${e ? esc(initials(e.name)) : "?"}</div>
+        <div class="p-name">${e ? esc(e.name) : "Libero"}</div>
+        <div class="p-score">${e ? e.score + (lbKey === "wins" ? ` <small>${e.score === 1 ? "vittoria" : "vittorie"}</small>` : "") : "&nbsp;"}</div>
+      </div>
+      <div class="podium-block"><span>${rank}</span></div>
+    </div>`;
+  }).join("");
+}
+
+async function renderLeaderboardPage(replay = true) {
+  const tok = ++ceremonyToken;
+  const stage = $("ceremony"), status = $("lb-status");
+  stage.classList.remove("play");
+  $("podium").innerHTML = podiumHtml([], null);
+  $("lb-rest").innerHTML = "";
+  if (!onlineEnabled()) {
+    status.textContent = "La classifica online non è ancora collegata: segui i passaggi del README per attivare Supabase (gratis e open source).";
+    void stage.offsetWidth; stage.classList.add("play", "idle");
+    return;
+  }
+  stage.classList.remove("idle");
+  status.textContent = "Carico la classifica...";
+  const list = await onlineTop(lbKey, 20);
+  if (tok !== ceremonyToken) return;
+  if (!list) { status.textContent = "Classifica non raggiungibile in questo momento. Riprova tra poco."; return; }
+  status.textContent = list.length ? "" : "Ancora nessun punteggio in questa classifica: il podio è libero!";
+  const me = playerId();
+  $("podium").innerHTML = podiumHtml(list.slice(0, 3), me);
+  $("champion-banner").textContent = lbKey === "wins" ? "Re dell'arena" : "Campione";
+  $("lb-rest").innerHTML = list.slice(3).map((e, i) => `
+    <li style="--i:${i}" class="${e.id === me ? "me" : ""}"><span class="rank">${i + 4}</span><span class="lb-name">${esc(e.name)}</span><span class="lb-score">${e.score}</span></li>`).join("");
+  void stage.offsetWidth;
+  stage.classList.toggle("has-champion", list.length > 0);
+  stage.classList.add("play");
+  if (replay && list.length) {
+    const steps = [[300, 392], [800, 494], [1300, 587]];
+    steps.forEach(([t, f]) => setTimeout(() => { if (tok === ceremonyToken) tone(f, 0.25, "triangle", 0.07); }, t));
+    setTimeout(() => { if (tok === ceremonyToken) { SFX.win(); confettiRain(1800); } }, 2100);
+  }
+}
+
+function renderLbFooter() {
+  $("lb-player-name").textContent = saveData.playerName || "?";
+  const cycleLine = (c, i) => {
+    const used = c.questions.filter((q) => saveData.usedIds.includes(q.id)).length;
+    return `<li class="cat-line" style="${catStyle(c)}"><strong>${esc(c.category)}</strong> · Ciclo ${saveData.cycles[c.category] || 1} (${used}/${c.questions.length})</li>`;
+  };
+  $("lb-cycles").innerHTML = QUIZ_DATA.map(cycleLine).join("") + MUSIC.map(cycleLine).join("");
 }
 
 // ---------- CLASSIFICHE LOCALI ----------
@@ -1269,7 +1462,7 @@ function finishSingle() {
   else if (s.mode === "blitz") { stars = s.correct >= 15 ? 3 : s.correct >= 9 ? 2 : s.correct >= 4 ? 1 : 0; won = s.correct >= 9; }
   else { stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.3 ? 1 : 0; won = s.correct >= Math.ceil(n / 2); }
   const prevBest = bestOf(key);
-  const pos = s.score > 0 ? addToLeaderboard(key, s.player, s.score) : null;
+  if (s.score > 0) addToLeaderboard(key, s.player, s.score); // record personale del dispositivo
   const record = s.score > prevBest;
   if (key === "single_classic" && s.score > (saveData.bestSingle || 0)) { saveData.bestSingle = s.score; persist(); }
   if (won) recordWin(s.player);
@@ -1285,14 +1478,13 @@ function finishSingle() {
       <div class="result-mode">${esc(modeLabel(key))}</div>
       <div class="result-score" id="final-score">0</div>
       <div class="tier-bars" aria-label="${stars} su 3">${[0, 1, 2].map((i) => `<span style="--i:${i}" class="${i < stars ? "on" : ""}"></span>`).join("")}</div>
-      ${record && s.score > 0 ? `<span class="record-badge">Nuovo record!</span>` : pos ? `<span class="record-badge soft">#${pos} in classifica</span>` : ""}
+      ${record && s.score > 0 ? `<span class="record-badge">Nuovo record personale!</span>` : ""}
       <div class="stat-tiles">
         <div class="stat-tile">Esatte<strong>${s.correct}/${n}</strong></div>
         <div class="stat-tile">Serie migliore<strong>${s.bestStreak}</strong></div>
         <div class="stat-tile">Record<strong>${Math.max(prevBest, s.score)}</strong></div>
       </div>
-    </div>
-    ${leaderboardHtml(key, 5, s.player)}`;
+    </div>`;
   showScreen("result-screen");
   animateNumber($("final-score"), 0, s.score, 1400);
   if (won) { SFX.win(); setTimeout(() => confettiRain(3000), 300); } else SFX.lose();
@@ -1303,26 +1495,16 @@ function finishSingle() {
     box.innerHTML = `<span class="setting-label">Classifica online · ${esc(modeLabel(key))}</span><p class="lb-empty">Invio del punteggio...</p>`;
     $("result-details").appendChild(box);
     onlineSubmit(key, s.player, s.score).then(async (r) => {
-      const list = await onlineTop(key, 20);
+      const list = await onlineTop(key, 5);
       const note = !r ? "Non sono riuscito a inviare il punteggio: riprova più tardi."
         : r.kept ? "Il tuo record online in questa modalità è già più alto."
         : r.pos ? `Sei #${r.pos} nella classifica online!` : "Punteggio inviato.";
-      box.innerHTML = `<span class="setting-label">Classifica online · ${esc(modeLabel(key))}</span><p class="lb-note">${esc(note)}</p>${onlineListHtml(list, playerId())}`;
-      if (r && r.pos && r.pos <= 3) confettiRain(1500);
+      const mine = playerId();
+      box.innerHTML = `<span class="setting-label">Classifica online · ${esc(modeLabel(key))}</span><p class="lb-note">${esc(note)}</p>
+        ${list && list.length ? `<ol class="lb-list">${list.slice(0, 5).map((e, i) => `<li class="${e.id === mine ? "me" : ""}"><span class="rank rank-${i + 1}">${i + 1}</span><span class="lb-name">${esc(e.name)}</span><span class="lb-score">${e.score}</span></li>`).join("")}</ol>` : ""}
+        <div class="actions-row"><button type="button" class="btn-secondary btn-sm" onclick="openLeaderboard('${key}')">Vedi la premiazione</button></div>`;
     });
   }
-}
-
-function leaderboardHtml(key, max = 10, highlight = null) {
-  const list = (saveData.leaderboard[key] || []).slice(0, max);
-  if (!list.length) return "";
-  return `<div class="setup-group stagger-item lb-box" style="--i:1">
-    <span class="setting-label">Classifica ${esc(modeLabel(key))}</span>
-    <ol class="lb-list">${list.map((e, i) => `
-      <li class="${highlight && e.name === highlight && i === list.findIndex((x) => x.name === highlight) ? "me" : ""}">
-        <span class="rank rank-${i + 1}">${i + 1}</span><span class="lb-name">${esc(e.name)}</span><span class="lb-score">${e.score}</span>
-      </li>`).join("")}</ol>
-  </div>`;
 }
 
 // ---------- MUSIC CHALLENGE ----------
@@ -1424,7 +1606,7 @@ function renderTourneyInputs() {
   $("tourney-players").innerHTML = html;
 }
 
-function startTournament() {
+async function startTournament() {
   let players = [...document.querySelectorAll(".t-player")].map((el, i) => el.value.trim() || `Giocatore ${i + 1}`);
   // nomi doppi: aggiunge un numero
   const seen = {};
@@ -1442,6 +1624,7 @@ function startTournament() {
   }
   tournamentState = { rounds, rIdx: 0, mIdx: 0, players };
   $("result-again-btn").onclick = setupTournament;
+  await showLoading("Torneo", `${players.length} giocatori · eliminazione diretta`, "tourney", "clash");
   renderBracket();
   showScreen("tournament-screen");
 }
@@ -1499,6 +1682,7 @@ async function playTournamentMatch() {
       playerName: `${match.p[slot]}`,
       score: match.s[slot],
       progress: sudden ? null : [qi + 1, queue.length],
+      fx: "clash",
       onResolve(ok, bonus) {
         const delta = ok ? points + bonus : 0;
         match.s[slot] += delta;
@@ -1688,7 +1872,6 @@ function applyJeoPreset(btn) {
     }
   });
   SFX.coin();
-  burstFromEl(btn, 20);
   updateJeoCatCounter();
 }
 
@@ -1702,7 +1885,7 @@ function renderJeoInputs() {
   $("jeo-players").innerHTML = html;
 }
 
-function startJeopardy() {
+async function startJeopardy() {
   const players = [...document.querySelectorAll(".j-player")].map((el, i) => ({ name: el.value.trim() || `Squadra ${i + 1}`, score: 0 }));
   const names = selectedJeoCats();
   if (names.length < JEO_MIN_CATS) return toast(`Scegli almeno ${JEO_MIN_CATS} argomenti`, "warn");
@@ -1725,6 +1908,7 @@ function startJeopardy() {
   jeopardyState = { players, turn: Math.floor(Math.random() * players.length), board, remaining: board.flat().filter((c) => !c.used).length, answered: 0 };
   prefetchImages(board.flat().filter((c) => c.question).map((c) => c.question));
   $("result-again-btn").onclick = setupJeopardy;
+  await showLoading("Jeopardy", `${categories.length} argomenti · ${players.length} ${players.length === 1 ? "giocatore" : "squadre"}`, "jeo", "flip");
   renderJeopardy();
   showScreen("jeopardy-screen");
 }
@@ -1742,7 +1926,7 @@ function renderJeopardy() {
       <div class="jeopardy-header stagger-item" style="--i:${cIdx};${col[0].style}">${esc(col[0].category)}</div>
       ${col.map((cell, rIdx) => `
         <button type="button" class="jeopardy-cell stagger-item ${cell.used ? "used" : ""}" style="--i:${cIdx + rIdx + 1}"
-          ${cell.used ? "disabled" : `onclick="selectJeopardyCell(${cIdx}, ${rIdx})"`}>${cell.used ? "" : cell.value}</button>`).join("")}
+          ${cell.used ? "disabled" : `onclick="selectJeopardyCell(${cIdx}, ${rIdx})"`}>${cell.value}</button>`).join("")}
     </div>`).join("");
 }
 
@@ -1751,6 +1935,8 @@ async function selectJeopardyCell(cIdx, rIdx) {
   const cell = js.board[cIdx][rIdx];
   if (!cell || cell.used || js.busy) return;
   js.busy = true;
+  const cellBtn = document.querySelector(`.jeopardy-col:nth-child(${cIdx + 1}) .jeopardy-cell:nth-of-type(${rIdx + 1})`);
+  if (cellBtn) { playClickFx(cellBtn, "flip"); await sleep(REDUCED ? 0 : 450); }
   cell.used = true;
   js.remaining--;
   const player = js.players[js.turn];
@@ -1762,6 +1948,7 @@ async function selectJeopardyCell(cIdx, rIdx) {
     label: `${cell.category} · ${player.name}`,
     points,
     isDouble: cell.dailyDouble,
+    fx: "flip",
     playerName: player.name,
     score: player.score,
     onResolve(ok) {
@@ -1849,68 +2036,6 @@ function importProgress() {
   }
 }
 
-let statsTab = "single_classic";
-let statsScope = "local";
-async function renderStatsBoard() {
-  const holder = $("lb-holder");
-  if (!holder) return;
-  if (statsScope === "local") {
-    holder.innerHTML = leaderboardHtml(statsTab, 10) || `<p class="lb-empty">Ancora nessun punteggio in questa modalità.</p>`;
-    return;
-  }
-  if (!onlineEnabled()) {
-    holder.innerHTML = `<p class="lb-empty">Classifica online non ancora attiva: va collegato il database (istruzioni nel README).</p>`;
-    return;
-  }
-  const want = statsTab;
-  holder.innerHTML = onlineCache[want] ? onlineListHtml(onlineCache[want], playerId()) : `<p class="lb-empty">Carico la classifica online...</p>`;
-  const list = await onlineTop(want, 20);
-  if (statsScope === "online" && statsTab === want && $("lb-holder")) $("lb-holder").innerHTML = onlineListHtml(list, playerId());
-}
-function openStatsModal() {
-  updateNavIndicator(1);
-  const hof = Object.entries(saveData.hallOfFame).sort((a, b) => b[1] - a[1]);
-  const hofHtml = hof.length
-    ? hof.slice(0, 10).map(([n, w], i) => `<li class="stagger-item" style="--i:${i}"><span class="rank rank-${i + 1}">${i + 1}</span> <strong>${esc(n)}</strong> · ${w} ${w === 1 ? "vittoria" : "vittorie"}</li>`).join("")
-    : `<li>Nessuna vittoria registrata.</li>`;
-  const cycleLine = (c, i) => {
-    const used = c.questions.filter((q) => saveData.usedIds.includes(q.id)).length;
-    return `<li class="stagger-item cat-line" style="--i:${i};${catStyle(c)}"><strong>${esc(c.category)}</strong> · Ciclo ${saveData.cycles[c.category] || 1} (${used}/${c.questions.length})</li>`;
-  };
-  const keys = ["single_classic", "single_survival", "single_blitz", "music_classic", "music_survival", "music_blitz"];
-  $("stats-content").innerHTML = `
-    <div class="name-row">
-      <span>Giochi come <strong>${esc(saveData.playerName || "?")}</strong></span>
-      <button type="button" class="chip-btn" onclick="openNameModal(true)">Cambia nome</button>
-    </div>
-    <span class="setting-label">Classifiche</span>
-    <div class="lb-scope">
-      <button type="button" class="chip-btn ${statsScope === "local" ? "on" : ""}" data-scope="local">Locale</button>
-      <button type="button" class="chip-btn ${statsScope === "online" ? "on" : ""}" data-scope="online">Online</button>
-    </div>
-    <div class="lb-tabs">${keys.map((k) => `<button type="button" class="chip-btn ${k === statsTab ? "on" : ""}" data-k="${k}">${esc(modeLabel(k))}</button>`).join("")}</div>
-    <div id="lb-holder"></div>
-    <span class="setting-label" style="display:block;margin-top:12px">Vittorie</span>
-    <ul class="stats-list">${hofHtml}</ul>
-    <details class="cycles-box"><summary>Cicli anti-ripetizione</summary>
-      <ul class="stats-list">${QUIZ_DATA.map(cycleLine).join("")}${MUSIC.map(cycleLine).join("")}</ul>
-    </details>`;
-  document.querySelectorAll(".lb-tabs .chip-btn").forEach((b) => b.addEventListener("click", () => {
-    statsTab = b.dataset.k;
-    document.querySelectorAll(".lb-tabs .chip-btn").forEach((x) => x.classList.toggle("on", x === b));
-    renderStatsBoard();
-    SFX.click();
-  }));
-  document.querySelectorAll(".lb-scope .chip-btn").forEach((b) => b.addEventListener("click", () => {
-    statsScope = b.dataset.scope;
-    document.querySelectorAll(".lb-scope .chip-btn").forEach((x) => x.classList.toggle("on", x === b));
-    renderStatsBoard();
-    SFX.click();
-  }));
-  renderStatsBoard();
-  $("stats-modal").classList.add("open");
-}
-
 // ---------- NOME AL PRIMO AVVIO ----------
 function setPlayerName(name, announce = true) {
   const clean = String(name || "").trim().slice(0, 20);
@@ -1937,8 +2062,8 @@ function confirmName() {
     return;
   }
   $("name-modal").classList.remove("open");
-  confettiRain(1200);
   SFX.coin();
+  if ($("leaderboard-screen").classList.contains("active")) renderLbFooter();
 }
 
 function resetHistory() {
@@ -1947,8 +2072,8 @@ function resetHistory() {
     saveData.cycles = {};
     saveData.recent = [];
     persist();
-    toast("Domande azzerate. L'Albo d'Oro è salvo.", "good");
-    openStatsModal();
+    toast("Domande azzerate. Le classifiche restano.", "good");
+    renderLbFooter();
   });
 }
 
