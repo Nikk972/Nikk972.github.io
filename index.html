@@ -37,7 +37,7 @@
     <nav class="subnav" aria-label="Navigazione principale">
       <div class="nav-indicator" id="nav-indicator"></div>
       <button class="nav-tab active" type="button" onclick="navigateTo('menu-screen', 0)">Modalità</button>
-      <button class="nav-tab" type="button" onclick="openStatsModal()">Classifiche</button>
+      <button class="nav-tab" type="button" onclick="openLeaderboard()">Classifiche</button>
       <button class="nav-tab" type="button" onclick="openSyncModal()">Sync</button>
     </nav>
 
@@ -204,6 +204,44 @@
       </section>
     </main>
 
+    <!-- 7. CLASSIFICHE -->
+    <main id="leaderboard-screen" class="screen">
+      <h2 class="section-title">Classifiche</h2>
+      <div class="lb-controls">
+        <div class="lb-scope" id="lb-scope">
+          <button type="button" class="chip-btn" data-scope="online">Online</button>
+          <button type="button" class="chip-btn" data-scope="local">Questo dispositivo</button>
+        </div>
+        <div class="lb-tabs" id="lb-tabs"></div>
+      </div>
+
+      <section class="ceremony" id="ceremony">
+        <div class="beam beam-left" aria-hidden="true"></div>
+        <div class="beam beam-right" aria-hidden="true"></div>
+        <div class="champion-banner" id="champion-banner">Campione</div>
+        <div class="podium" id="podium"></div>
+        <div class="ceremony-floor" aria-hidden="true"></div>
+      </section>
+      <p class="lb-status" id="lb-status"></p>
+      <ol class="lb-rest" id="lb-rest"></ol>
+
+      <div class="actions-row">
+        <button class="btn-secondary" type="button" onclick="goHome()">Menu</button>
+        <button class="btn-primary" type="button" onclick="renderLeaderboardPage(true)">Rivedi premiazione</button>
+      </div>
+
+      <div class="setup-group lb-footer">
+        <div class="name-row">
+          <span>Giochi come <strong id="lb-player-name">?</strong></span>
+          <button type="button" class="chip-btn" onclick="openNameModal(true)">Cambia nome</button>
+        </div>
+        <details class="cycles-box"><summary>Cicli anti-ripetizione</summary>
+          <ul class="stats-list" id="lb-cycles"></ul>
+          <div class="actions-row"><button class="btn-danger btn-sm" type="button" id="reset-history-btn" onclick="resetHistory()">Azzera domande</button></div>
+        </details>
+      </div>
+    </main>
+
     <!-- 6. RISULTATI -->
     <main id="result-screen" class="screen">
       <div class="result-hero">
@@ -217,6 +255,9 @@
       </div>
     </main>
   </div>
+
+  <!-- CARICAMENTO PARTITA -->
+  <div id="loading" class="loading hidden" aria-live="polite"></div>
 
   <!-- OVERLAY VS / DAILY DOUBLE -->
   <div id="overlay" class="overlay hidden" aria-hidden="true">
@@ -248,18 +289,6 @@
       <div class="actions-row">
         <button class="btn-primary btn-sm" type="button" onclick="exportProgress()">Copia backup</button>
         <button class="btn-success btn-sm" type="button" onclick="importProgress()">Importa codice</button>
-        <button class="btn-secondary btn-sm" type="button" onclick="closeModals()">Chiudi</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE STATISTICHE -->
-  <div id="stats-modal" class="modal" onclick="handleBackdropClick(event, 'stats-modal')">
-    <div class="modal-box">
-      <h3>Classifiche &amp; Albo</h3>
-      <div id="stats-content"></div>
-      <div class="actions-row">
-        <button class="btn-danger btn-sm" type="button" id="reset-history-btn" onclick="resetHistory()">Azzera domande</button>
         <button class="btn-secondary btn-sm" type="button" onclick="closeModals()">Chiudi</button>
       </div>
     </div>
