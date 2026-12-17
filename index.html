@@ -37,7 +37,7 @@
     <nav class="subnav" aria-label="Navigazione principale">
       <div class="nav-indicator" id="nav-indicator"></div>
       <button class="nav-tab active" type="button" onclick="navigateTo('menu-screen', 0)">Modalità</button>
-      <button class="nav-tab" type="button" onclick="openStatsModal()">Albo &amp; Cicli</button>
+      <button class="nav-tab" type="button" onclick="openStatsModal()">Classifiche</button>
       <button class="nav-tab" type="button" onclick="openSyncModal()">Sync</button>
     </nav>
 
@@ -45,7 +45,7 @@
     <main id="menu-screen" class="screen active">
       <div class="hero">
         <h1>Scegli la tua <span>sfida</span></h1>
-        <p class="subtitle">Domande e risposte rimescolate a ogni partita. Combo, bonus rapidità e power-up.</p>
+        <p class="subtitle">475 domande rimescolate a ogni partita. Classica, Survival e Blitz, combo e power-up.</p>
       </div>
 
       <div class="modes-grid">
@@ -53,7 +53,7 @@
           <span class="mode-top"><span class="mode-badge">Solo</span><span class="mode-num">01</span></span>
           <span class="mode-center"><span class="mode-mark">1P</span></span>
           <span class="mode-footer">
-            <span class="mode-text"><span class="mode-title">Singolo</span><span class="mode-desc">Difficoltà crescente, combo e power-up.</span></span>
+            <span class="mode-text"><span class="mode-title">Singolo</span><span class="mode-desc">Classica, Survival o Blitz su 13 argomenti.</span></span>
             <span class="mode-action">Gioca</span>
           </span>
         </button>
@@ -68,10 +68,10 @@
         </button>
 
         <button type="button" class="mode-card rarity-epic stagger-item" style="--i:2" onclick="setupJeopardy()">
-          <span class="mode-top"><span class="mode-badge">12 argomenti</span><span class="mode-num">03</span></span>
+          <span class="mode-top"><span class="mode-badge">Squadre</span><span class="mode-num">03</span></span>
           <span class="mode-center"><span class="mode-mark">6x5</span></span>
           <span class="mode-footer">
-            <span class="mode-text"><span class="mode-title">Jeopardy</span><span class="mode-desc">Scegli fino a 6 argomenti, con Daily Double.</span></span>
+            <span class="mode-text"><span class="mode-title">Jeopardy</span><span class="mode-desc">Scegli fino a 6 argomenti su 13, con Daily Double.</span></span>
             <span class="mode-action">Gioca</span>
           </span>
         </button>
@@ -102,7 +102,7 @@
           </div>
         </div>
         <div class="setting-control">
-          <span class="setting-label">Domande (Singolo/Torneo)</span>
+          <span class="setting-label">Domande (Classica/Torneo)</span>
           <div class="custom-select">
             <input type="hidden" id="rounds-setting" value="10">
             <button type="button" class="select-trigger"><span class="select-value">10 domande</span><svg class="select-arrow" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -113,6 +113,11 @@
               <div class="select-option" data-value="20">20 domande</div>
             </div>
           </div>
+        </div>
+        <div class="setting-control vol-control">
+          <span class="setting-label">Volume</span>
+          <input type="range" class="vol-range" min="0" max="100" step="5" aria-label="Volume">
+          <span class="vol-value">50%</span>
         </div>
       </div>
     </main>
@@ -182,6 +187,7 @@
             <span class="music-pack" id="q-music-pack"></span>
             <button type="button" class="play-btn hidden" id="q-play" onclick="toggleSongPreview()">Ascolta</button>
             <span class="music-status" id="q-music-status"></span>
+            <div class="vol-control vol-mini"><input type="range" class="vol-range" min="0" max="100" step="5" aria-label="Volume anteprima"><span class="vol-value">50%</span></div>
           </div>
           <img id="q-img" alt="" decoding="async">
           <figcaption id="q-credit" class="media-credit hidden"></figcaption>
@@ -219,6 +225,20 @@
     <div class="overlay-side right" id="ov-right"></div>
   </div>
 
+  <!-- MODALE NOME (primo avvio) -->
+  <div id="name-modal" class="modal name-modal">
+    <div class="modal-box">
+      <div class="name-badge">Nuovo giocatore</div>
+      <h3>Come ti chiami?</h3>
+      <p>Il nome compare nelle classifiche e nell'Albo d'Oro. Puoi cambiarlo quando vuoi da «Classifiche».</p>
+      <input type="text" id="name-input" maxlength="20" placeholder="Il tuo nome da battaglia" autocomplete="nickname">
+      <div class="actions-row">
+        <button class="btn-secondary btn-sm hidden" type="button" id="name-close-btn" onclick="document.getElementById('name-modal').classList.remove('open')">Annulla</button>
+        <button class="btn-primary" type="button" onclick="confirmName()">Entra in arena</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALE SYNC -->
   <div id="sync-modal" class="modal" onclick="handleBackdropClick(event, 'sync-modal')">
     <div class="modal-box">
@@ -236,7 +256,7 @@
   <!-- MODALE STATISTICHE -->
   <div id="stats-modal" class="modal" onclick="handleBackdropClick(event, 'stats-modal')">
     <div class="modal-box">
-      <h3>Albo d'Oro &amp; Cicli</h3>
+      <h3>Classifiche &amp; Albo</h3>
       <div id="stats-content"></div>
       <div class="actions-row">
         <button class="btn-danger btn-sm" type="button" id="reset-history-btn" onclick="resetHistory()">Azzera domande usate</button>
