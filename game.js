@@ -163,58 +163,74 @@ function armConfirm(btn, label, action) {
 
 // ---------- EFFETTI: PARTICELLE, FLASH, PUNTI ----------
 const FX_COLORS = ["#ffe14d", "#4fd0ff", "#b84dff", "#6be33b", "#ff9b21", "#ffffff"];
-const fx = { canvas: null, ctx: null, parts: [], running: false, dpr: 1 };
+const fx = { canvas: null, ctx: null, parts: [], running: false, dpr: 1, gen: 0 };
+// telefoni e PC lenti: meno particelle e risoluzione più bassa, stessa resa visiva
+const LOW_POWER = matchMedia("(max-width: 700px), (pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4;
+const FX_MAX = LOW_POWER ? 170 : 380;
 
 function fxInit() {
   fx.canvas = $("fx-canvas");
-  fx.ctx = fx.canvas.getContext("2d");
+  fx.ctx = fx.canvas.getContext("2d", { alpha: true, desynchronized: true });
   fxResize();
-  window.addEventListener("resize", fxResize);
+  let rz = 0;
+  window.addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(fxResize); });
 }
 function fxResize() {
-  fx.dpr = Math.min(window.devicePixelRatio || 1, 2);
-  fx.canvas.width = innerWidth * fx.dpr;
-  fx.canvas.height = innerHeight * fx.dpr;
+  fx.dpr = Math.min(window.devicePixelRatio || 1, LOW_POWER ? 1.5 : 2);
+  fx.canvas.width = Math.round(innerWidth * fx.dpr);
+  fx.canvas.height = Math.round(innerHeight * fx.dpr);
 }
 function fxStart() {
   if (fx.running) return;
   fx.running = true;
+  fx.last = performance.now();
   requestAnimationFrame(fxLoop);
 }
-function fxLoop() {
+function fxClear() { fx.gen++; fx.parts.length = 0; }
+function fxPush(p) { if (fx.parts.length < FX_MAX) fx.parts.push(p); }
+function fxLoop(t) {
   const { ctx, dpr } = fx;
+  // passo legato al tempo reale: stessa velocità a 60, 90 o 120 Hz
+  const k = Math.min(3, Math.max(0.5, (t - fx.last) / 16.67));
+  fx.last = t;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, fx.canvas.width, fx.canvas.height);
-  fx.parts = fx.parts.filter((p) => p.life > 0 && p.y < innerHeight + 40);
-  for (const p of fx.parts) {
-    p.vx *= p.drag; p.vy = p.vy * p.drag + p.g;
-    p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 1;
-    ctx.save();
+  const H = innerHeight + 40;
+  let w = 0;
+  for (let i = 0; i < fx.parts.length; i++) {
+    const p = fx.parts[i];
+    p.vx *= p.drag; p.vy = p.vy * p.drag + p.g * k;
+    p.x += p.vx * k; p.y += p.vy * k; p.rot += p.vr * k; p.life -= k;
+    if (p.life <= 0 || p.y > H) continue;
+    fx.parts[w++] = p;
+    const c = Math.cos(p.rot) * dpr, sn = Math.sin(p.rot) * dpr;
+    ctx.setTransform(c, sn, -sn, c, p.x * dpr, p.y * dpr);
     ctx.globalAlpha = Math.min(1, p.life / 30);
-    ctx.translate(p.x * dpr, p.y * dpr);
-    ctx.rotate(p.rot);
     ctx.fillStyle = p.color;
     if (p.shape === "star") {
       ctx.beginPath();
-      for (let i = 0; i < 10; i++) {
-        const r = (i % 2 ? p.size * 0.45 : p.size) * dpr;
-        const a = (i * Math.PI) / 5;
+      for (let j = 0; j < 10; j++) {
+        const r = j % 2 ? p.size * 0.45 : p.size;
+        const a = (j * Math.PI) / 5;
         ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
       }
       ctx.fill();
     } else {
-      ctx.fillRect((-p.size / 2) * dpr, (-p.size / 4) * dpr, p.size * dpr, (p.size / 2) * dpr);
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
     }
-    ctx.restore();
   }
-  if (fx.parts.length) requestAnimationFrame(fxLoop);
-  else { fx.running = false; ctx.clearRect(0, 0, fx.canvas.width, fx.canvas.height); }
+  fx.parts.length = w;
+  ctx.globalAlpha = 1;
+  if (w) requestAnimationFrame(fxLoop);
+  else { fx.running = false; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fx.canvas.width, fx.canvas.height); }
 }
 function burst(x, y, count = 46) {
   if (REDUCED) return;
+  if (LOW_POWER) count = Math.ceil(count * 0.6);
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2;
     const sp = 3 + Math.random() * 9;
-    fx.parts.push({
+    fxPush({
       x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 4, g: 0.35, drag: 0.96,
       size: 7 + Math.random() * 9, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
       color: randItem(FX_COLORS), life: 60 + Math.random() * 40, shape: Math.random() < 0.3 ? "star" : "rect",
@@ -224,10 +240,11 @@ function burst(x, y, count = 46) {
 }
 function confettiRain(ms = 2600) {
   if (REDUCED) return;
-  const end = performance.now() + ms;
+  const end = performance.now() + ms, gen = fx.gen, per = LOW_POWER ? 3 : 6;
   (function spawn() {
-    for (let i = 0; i < 6; i++) {
-      fx.parts.push({
+    if (gen !== fx.gen || document.hidden) return;
+    for (let i = 0; i < per; i++) {
+      fxPush({
         x: Math.random() * innerWidth, y: -20, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3,
         g: 0.06, drag: 0.995, size: 8 + Math.random() * 8, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
         color: randItem(FX_COLORS), life: 260, shape: Math.random() < 0.25 ? "star" : "rect",
@@ -682,6 +699,8 @@ function goHome() {
   leaveArmedUntil = 0;
   stopTimer();
   stopSong();
+  if (inGame()) trackEnd();
+  if (typeof rtLeave === "function") rtLeave();
   Q = null;
   musicActive = false;
   navigateTo("menu-screen", 0);
@@ -748,6 +767,24 @@ function markQuestionUsed(id) {
   saveData.recent = [id, ...saveData.recent.filter((x) => x !== id)].slice(0, 150);
   persist();
 }
+// ---------- STATISTICHE DI GIOCO (partite, tempo, argomenti) ----------
+let gameTrack = null;
+function trackStart(kind) { gameTrack = { start: Date.now(), cats: {}, kind }; }
+function trackAnswer(cat, ok) {
+  if (!gameTrack || !cat) return;
+  const c = gameTrack.cats[cat] || (gameTrack.cats[cat] = [0, 0]);
+  c[1]++;
+  if (ok) c[0]++;
+}
+function trackEnd() {
+  if (!gameTrack) return;
+  const t = gameTrack;
+  gameTrack = null;
+  const secs = Math.round((Date.now() - t.start) / 1000);
+  if (secs < 5) return;
+  onlineGameStats(t.cats, secs);
+}
+
 function recordWin(name) {
   if (!name) return;
   const clean = name.trim();
@@ -831,7 +868,7 @@ function presentQuestion(q, opts) {
   if (opts.powerups) {
     pw.classList.remove("hidden");
     $("pw-fifty").disabled = !opts.powerups.fifty || isTF;
-    $("pw-time").disabled = !opts.powerups.time || (+$("timer-setting").value === 0 && !opts.blitz);
+    $("pw-time").disabled = !opts.powerups.time || ((opts.timer != null ? opts.timer : +$("timer-setting").value) === 0 && !opts.blitz);
   } else pw.classList.add("hidden");
 
   $("q-feedback").classList.add("hidden");
@@ -866,6 +903,7 @@ async function loadQuestionImage(q, token) {
   img.onload = () => { if (Q && Q.token === token) { media.className = "question-media loaded"; Q.imgLoaded = true; } };
   img.onerror = () => { if (Q && Q.token === token) media.className = "question-media no-img"; };
   img.alt = q.img ? `Foto: ${q.img}` : "Immagine della domanda";
+  img.decoding = "async";
   img.src = src;
 }
 
@@ -896,7 +934,7 @@ function renderTimer() {
 }
 function startTimer() {
   stopTimer();
-  const setting = +$("timer-setting").value;
+  const setting = Q && Q.opts.timer != null ? Q.opts.timer : +$("timer-setting").value;
   const ring = $("q-timer-ring");
   ring.style.strokeDasharray = RING_LEN;
   $("q-timer-wrap").classList.remove("urgent");
@@ -1194,10 +1232,12 @@ function buildRun(cats, mode, rounds) {
       const i = out.findIndex((q) => q.diff === mid);
       out.splice(i >= 0 ? i : out.length - 1, 1);
     }
-    out.sort((x, y) => x.diff - y.diff);
+    // difficoltà crescente ma con fasce vicine mescolate: ogni partita parte in modo diverso
+    const key = new Map(out.map((q) => [q, q.diff + Math.random() * 160]));
+    out.sort((x, y) => key.get(x) - key.get(y));
   } else if (mode === "survival") {
     // rampa: si parte facili e si arriva presto alle domande da 400-500
-    out = [...take(100, 3), ...take(200, 3), ...take(300, 4), ...take(400, 5)];
+    out = [...shuffle([...take(100, 3), ...take(200, 3)]), ...shuffle([...take(300, 4), ...take(400, 5)])];
     out.push(...shuffle([...take(500, 999), ...take(400, 999)]));
     out.push(...shuffle([...take(300, 999), ...take(200, 999), ...take(100, 999)]));
   } else {
@@ -1210,6 +1250,7 @@ async function startRun({ name, cats, mode, music }) {
   const questions = buildRun(cats, mode, +$("rounds-setting").value);
   if (!questions.length) return toast("Nessuna domanda disponibile", "warn");
   setPlayerName(name, false);
+  trackStart("single");
   singleState = {
     player: name, questions, index: 0, score: 0, correct: 0, answered: 0, streak: 0, bestStreak: 0,
     powers: { fifty: true, time: true }, mode, music, categories: cats,
@@ -1230,6 +1271,7 @@ function startSingle() {
   if (!selected.length) return toast("Scegli almeno un argomento", "warn");
   try { localStorage.setItem("nexus_single_cats", JSON.stringify(selected.map((c) => c.category))); } catch (e) {}
   $("result-again-btn").onclick = setupSingle;
+  $("result-again-btn").textContent = "Rigioca";
   startRun({ name, cats: selected, mode: singleMode, music: false });
 }
 
@@ -1267,6 +1309,7 @@ function askNextSingle() {
     } : null,
     onResolve(ok, bonus) {
       s.answered++;
+      trackAnswer(q.category, ok);
       if (!ok) {
         const lost = s.streak >= 3;
         s.streak = 0;
@@ -1295,6 +1338,23 @@ function askNextSingle() {
   });
 }
 
+// stelline: oltre il 50% di risposte giuste 1, dall'80% 2, tutte giuste 3
+function starsFor(correct, total) {
+  if (!total) return 0;
+  const r = correct / total;
+  return correct === total ? 3 : r >= 0.8 ? 2 : r > 0.5 ? 1 : 0;
+}
+const STAR_PATH = "M50 4 L62 36 L96 37 L69 58 L79 92 L50 72 L21 92 L31 58 L4 37 L38 36 Z";
+function starsHtml(n, ratio) {
+  const pct = Math.round((ratio || 0) * 100);
+  return `<div class="result-stars" aria-label="${n} stelle su 3">${[0, 1, 2].map((i) => `
+    <svg class="rstar ${i < n ? "on" : ""} ${i === 1 ? "mid" : ""}" style="--i:${i}" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="${STAR_PATH}" class="rs-back"/><path d="${STAR_PATH}" class="rs-fill"/></svg>`).join("")}
+    <div class="rstar-pct">${pct}% giuste</div></div>`;
+}
+function playStars(n) {
+  for (let i = 0; i < n; i++) setTimeout(() => { SFX.coin(); const el = document.querySelectorAll(".rstar.on")[i]; if (el) burstFromEl(el, 14); }, 700 + i * 380);
+}
 function setResultMark(text, kind) {
   const el = $("result-trophy");
   el.textContent = text;
@@ -1364,16 +1424,22 @@ async function onlineSubmit(key, name, score) {
     return { kept: +best > score, best: +best, pos: pos > 0 ? pos : null };
   } catch (e) { return null; }
 }
+function onlineReady() { return onlineEnabled() && !saveData.guest && !!saveData.secret && !!saveData.playerName; }
+async function onlineGameStats(cats, seconds) {
+  if (!onlineReady()) return;
+  try { await sbRpc("add_game_stats", { p_name: saveData.playerName, p_secret: saveData.secret, p_stats: cats, p_seconds: seconds }); } catch (e) {}
+}
 async function onlineAddWin(name) {
   if (!onlineEnabled() || !name || (saveData.guest && name === saveData.playerName)) return;
   try { await sbRpc("add_win", { p_name: name }); } catch (e) {}
 }
 
 // ---------- PAGINA CLASSIFICHE CON PREMIAZIONE ----------
-const BOARD_KEYS = ["single_classic", "single_survival", "single_blitz", "music_classic", "music_survival", "music_blitz", "wins"];
+const BOARD_KEYS = ["single_classic", "single_survival", "single_blitz", "music_classic", "music_survival", "music_blitz", "wins", "players", "topics"];
+const STATS_KEYS = new Set(["players", "topics"]);
 let lbKey = "single_classic";
 let ceremonyToken = 0;
-const boardLabel = (k) => (k === "wins" ? "Vittorie" : modeLabel(k));
+const boardLabel = (k) => (k === "wins" ? "Vittorie" : k === "players" ? "Giocatori" : k === "topics" ? "Argomenti" : modeLabel(k));
 const initials = (n) => String(n || "?").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";
 
 function openLeaderboard(key) {
@@ -1411,10 +1477,59 @@ function podiumHtml(top, me) {
   }).join("");
 }
 
+// premiazione: ogni volta una regia diversa (mai la stessa due volte di fila)
+const CINE = {
+  spot:    { champ: 2100, rest: 2.3, notes: [[300, 392], [800, 494], [1300, 587]] },
+  curtain: { champ: 2700, rest: 2.9, notes: [[200, 330], [700, 330], [1200, 330], [1750, 660]] },
+  night:   { champ: 3100, rest: 3.3, notes: [[2300, 523], [2600, 659], [2900, 784]], fireworks: [400, 950, 1500, 2050] },
+  cinema:  { champ: 4300, rest: 4.5, notes: [[700, 392], [2000, 494], [3300, 587]], captions: [[200, "Terzo posto"], [1500, "Secondo posto"], [2800, "E il campione è..."]] },
+  slam:    { champ: 1800, rest: 2.0, notes: [[350, 196], [800, 220], [1300, 262]], shakes: [450, 900, 1400] },
+};
+function pickCine() {
+  let last = "";
+  try { last = localStorage.getItem("nexus_last_cine") || ""; } catch (e) {}
+  const pool = Object.keys(CINE).filter((k) => k !== last);
+  const v = REDUCED ? "spot" : randItem(pool);
+  try { localStorage.setItem("nexus_last_cine", v); } catch (e) {}
+  return v;
+}
+function runCine(v, tok, stage) {
+  const c = CINE[v], layer = $("cine-layer");
+  const alive = () => tok === ceremonyToken && $("leaderboard-screen").classList.contains("active");
+  layer.innerHTML = "";
+  if (v === "curtain") {
+    layer.innerHTML = `<div class="curtain l"></div><div class="curtain r"></div><div class="cd-num" style="--d:0s">3</div><div class="cd-num" style="--d:.55s">2</div><div class="cd-num" style="--d:1.1s">1</div>`;
+  } else if (v === "cinema") {
+    layer.innerHTML = `<div class="lbox top"></div><div class="lbox bot"><span id="cine-cap"></span></div>`;
+    c.captions.forEach(([t, txt]) => setTimeout(() => { const el = $("cine-cap"); if (alive() && el) { el.textContent = txt; el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); } }, t));
+  } else if (v === "night") {
+    layer.innerHTML = `<div class="night-sky">${Array.from({ length: 26 }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 60}%;--t:${(Math.random() * 2).toFixed(2)}s"></i>`).join("")}</div>`;
+    c.fireworks.forEach((t) => setTimeout(() => {
+      if (!alive()) return;
+      const r = stage.getBoundingClientRect();
+      burst(r.left + r.width * (0.2 + Math.random() * 0.6), r.top + r.height * (0.15 + Math.random() * 0.3), 34);
+      tone(180 + Math.random() * 120, 0.18, "sawtooth", 0.05);
+    }, t));
+  } else if (v === "slam") {
+    c.shakes.forEach((t) => setTimeout(() => { if (alive()) { stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake"); } }, t));
+  }
+  c.notes.forEach(([t, f]) => setTimeout(() => { if (alive()) tone(f, 0.25, "triangle", 0.07); }, t));
+  setTimeout(() => { if (alive()) { SFX.win(); confettiRain(1800); } }, c.champ);
+  $("leaderboard-screen").style.setProperty("--rest-delay", `${c.rest}s`);
+}
+
 async function renderLeaderboardPage(replay = true) {
   const tok = ++ceremonyToken;
   const stage = $("ceremony"), status = $("lb-status");
-  stage.classList.remove("play");
+  const statsMode = STATS_KEYS.has(lbKey);
+  stage.classList.toggle("hidden", statsMode);
+  $("lb-rest").classList.toggle("hidden", statsMode);
+  $("lb-stats").classList.toggle("hidden", !statsMode);
+  $("lb-replay-btn").classList.toggle("hidden", statsMode);
+  if (statsMode) return renderStatsTab(tok);
+  stage.classList.remove("play", ...Object.keys(CINE).map((k) => "v-" + k), "shake");
+  fxClear();
+  $("cine-layer").innerHTML = "";
   $("podium").innerHTML = podiumHtml([], null);
   $("lb-rest").innerHTML = "";
   if (!onlineEnabled()) {
@@ -1435,16 +1550,91 @@ async function renderLeaderboardPage(replay = true) {
     <li style="--i:${i}" class="${e.id === me ? "me" : ""}"><span class="rank">${i + 4}</span><span class="lb-name">${esc(e.name)}</span><span class="lb-score">${e.score}</span></li>`).join("");
   void stage.offsetWidth;
   stage.classList.toggle("has-champion", list.length > 0);
-  stage.classList.add("play");
-  if (replay && list.length) {
-    const steps = [[300, 392], [800, 494], [1300, 587]];
-    steps.forEach(([t, f]) => setTimeout(() => { if (tok === ceremonyToken) tone(f, 0.25, "triangle", 0.07); }, t));
-    setTimeout(() => { if (tok === ceremonyToken) { SFX.win(); confettiRain(1800); } }, 2100);
+  const v = replay && list.length ? pickCine() : "spot";
+  stage.classList.add("play", "v-" + v);
+  if (replay && list.length) runCine(v, tok, stage);
+  else $("leaderboard-screen").style.setProperty("--rest-delay", "0s");
+}
+
+// ---------- SCHEDE GIOCATORI E ARGOMENTI ----------
+const MIN_CAT = 4; // risposte minime in un argomento per contare
+function fmtTime(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min`;
+}
+function playerProfile(p) {
+  const cats = Object.entries(p.cats || {}).map(([cat, [c, t]]) => ({ cat, c, t, r: c / t }));
+  const tc = cats.reduce((a, x) => a + x.c, 0), tt = cats.reduce((a, x) => a + x.t, 0);
+  const valid = cats.filter((x) => x.t >= MIN_CAT).sort((a, b) => b.r - a.r || b.t - a.t);
+  let balance = null;
+  if (valid.length >= 3) {
+    const mean = valid.reduce((a, x) => a + x.r, 0) / valid.length;
+    const sd = Math.sqrt(valid.reduce((a, x) => a + (x.r - mean) ** 2, 0) / valid.length);
+    balance = Math.max(0, Math.min(100, Math.round(100 - sd * 220)));
+  }
+  return { ...p, acc: tt ? tc / tt : 0, answers: tt, strong: valid.slice(0, 3), weak: valid.length > 3 ? valid[valid.length - 1] : null, balance };
+}
+function topicLeaders(profiles) {
+  const by = {};
+  profiles.forEach((p) => Object.entries(p.cats || {}).forEach(([cat, [c, t]]) => {
+    if (t < MIN_CAT) return;
+    const r = c / t, cur = by[cat];
+    if (!cur || r > cur.r || (r === cur.r && t > cur.t)) by[cat] = { name: p.name, tag: p.tag, r, t };
+  }));
+  return by;
+}
+function balancedTeams(profiles) {
+  const pool = profiles.filter((p) => p.answers >= 10).slice(0, 10).sort((a, b) => b.acc - a.acc);
+  if (pool.length < 4) return null;
+  const A = [], B = [];
+  let sa = 0, sb = 0;
+  pool.forEach((p) => { if (sa <= sb) { A.push(p); sa += p.acc; } else { B.push(p); sb += p.acc; } });
+  return [A, B].map((t) => ({ list: t, avg: Math.round((t.reduce((a, p) => a + p.acc, 0) / t.length) * 100) }));
+}
+async function renderStatsTab(tok) {
+  const box = $("lb-stats"), status = $("lb-status");
+  box.innerHTML = "";
+  if (!onlineEnabled()) { status.textContent = "Classifica online non collegata."; return; }
+  status.textContent = "Carico le statistiche...";
+  let data = null;
+  try { data = await sbRpc("player_board", {}); } catch (e) { data = null; }
+  if (tok !== ceremonyToken) return;
+  if (!Array.isArray(data)) { status.textContent = "Statistiche non disponibili: su Supabase manca lo script della Sfida RT."; return; }
+  status.textContent = data.length ? "" : "Nessuna partita registrata ancora.";
+  const profiles = data.map(playerProfile);
+  const leaders = topicLeaders(profiles);
+  const isMe = (p) => p.name.toLowerCase() === String(saveData.playerName || "").toLowerCase();
+  if (lbKey === "players") {
+    const crowns = (p) => Object.entries(leaders).filter(([, l]) => l.name === p.name).map(([cat]) => cat);
+    box.innerHTML = profiles.map((p, i) => {
+      const won = crowns(p);
+      return `<article class="pcard ${isMe(p) ? "me" : ""}" style="--i:${i}">
+        <header><span class="avatar">${esc(initials(p.name))}</span><div><strong>${esc(p.name)}</strong><small>#${p.tag}</small></div>
+          <span class="pcard-acc">${Math.round(p.acc * 100)}%</span></header>
+        <div class="pcard-nums"><span><b>${p.games}</b> partite</span><span><b>${fmtTime(p.seconds)}</b> di gioco</span><span><b>${p.answers}</b> risposte</span></div>
+        ${won.length ? `<div class="pcard-line crown"><em>Domina</em>${won.map((c) => `<span class="tchip">${esc(c)}</span>`).join("")}</div>` : ""}
+        ${p.strong.length ? `<div class="pcard-line"><em>Più forte</em>${p.strong.map((x) => `<span class="tchip">${esc(x.cat)} ${Math.round(x.r * 100)}%</span>`).join("")}</div>` : `<div class="pcard-line muted">Servono almeno ${MIN_CAT} risposte per argomento</div>`}
+        ${p.weak ? `<div class="pcard-line"><em>Da allenare</em><span class="tchip weak">${esc(p.weak.cat)} ${Math.round(p.weak.r * 100)}%</span></div>` : ""}
+        ${p.balance != null ? `<div class="pcard-bal"><em>Equilibrio</em><div class="bal-bar"><i style="width:${p.balance}%"></i></div><b>${p.balance}</b></div>` : ""}
+      </article>`;
+    }).join("");
+    const teams = balancedTeams(profiles);
+    if (teams) box.innerHTML += `<article class="pcard teams" style="--i:${profiles.length}"><header><div><strong>Squadre bilanciate</strong><small>in base alla precisione</small></div></header>
+      <div class="teams-grid">${teams.map((t, i) => `<div><em>Squadra ${i ? "B" : "A"} · ${t.avg}%</em>${t.list.map((p) => `<span class="tchip">${esc(p.name)}</span>`).join("")}</div>`).join("")}</div></article>`;
+  } else {
+    const allCats = [...QUIZ_DATA, ...MUSIC].map((c) => c.category);
+    box.innerHTML = `<ol class="topic-list">${allCats.map((cat, i) => {
+      const l = leaders[cat];
+      const c = [...QUIZ_DATA, ...MUSIC].find((x) => x.category === cat);
+      return `<li style="--i:${i};${catStyle(c)}" class="${l && isMe(l) ? "me" : ""}"><span class="t-cat">${esc(cat)}</span>
+        ${l ? `<span class="t-lead">${esc(l.name)}</span><span class="t-acc">${Math.round(l.r * 100)}%</span>` : `<span class="t-lead muted">Nessun re</span><span class="t-acc"></span>`}</li>`;
+    }).join("")}</ol>`;
   }
 }
 
 function renderLbFooter() {
   $("lb-player-name").textContent = saveData.playerName || "?";
+  $("lb-player-tag").textContent = saveData.tag && !saveData.guest ? `#${saveData.tag}` : "";
   const cycleLine = (c, i) => {
     const used = c.questions.filter((q) => saveData.usedIds.includes(q.id)).length;
     return `<li class="cat-line" style="${catStyle(c)}"><strong>${esc(c.category)}</strong> · Ciclo ${saveData.cycles[c.category] || 1} (${used}/${c.questions.length})</li>`;
@@ -1471,13 +1661,15 @@ function finishSingle() {
   s.over = true;
   stopTimer();
   stopSong();
+  trackEnd();
   const key = modeKey(s.music, s.mode);
   const n = s.mode === "classic" ? s.questions.length : s.answered;
   const ratio = n ? s.correct / n : 0;
   let stars, won;
-  if (s.mode === "survival") { stars = s.correct >= 20 ? 3 : s.correct >= 10 ? 2 : s.correct >= 5 ? 1 : 0; won = s.correct >= 10; }
-  else if (s.mode === "blitz") { stars = s.correct >= 15 ? 3 : s.correct >= 9 ? 2 : s.correct >= 4 ? 1 : 0; won = s.correct >= 9; }
-  else { stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : ratio >= 0.3 ? 1 : 0; won = s.correct >= Math.ceil(n / 2); }
+  if (s.mode === "survival") won = s.correct >= 10;
+  else if (s.mode === "blitz") won = s.correct >= 9;
+  else won = s.correct >= Math.ceil(n / 2);
+  stars = starsFor(s.correct, n);
   const prevBest = bestOf(key);
   if (s.score > 0) addToLeaderboard(key, s.player, s.score); // record personale del dispositivo
   const record = s.score > prevBest;
@@ -1494,7 +1686,7 @@ function finishSingle() {
     <div class="setup-group stagger-item" style="--i:0; text-align:center">
       <div class="result-mode">${esc(modeLabel(key))}</div>
       <div class="result-score" id="final-score">0</div>
-      <div class="tier-bars" aria-label="${stars} su 3">${[0, 1, 2].map((i) => `<span style="--i:${i}" class="${i < stars ? "on" : ""}"></span>`).join("")}</div>
+      ${starsHtml(stars, ratio)}
       ${record && s.score > 0 ? `<span class="record-badge">Nuovo record personale!</span>` : ""}
       <div class="stat-tiles">
         <div class="stat-tile">Esatte<strong>${s.correct}/${n}</strong></div>
@@ -1504,6 +1696,7 @@ function finishSingle() {
     </div>`;
   showScreen("result-screen");
   animateNumber($("final-score"), 0, s.score, 1400);
+  playStars(stars);
   if (won) { SFX.win(); setTimeout(() => confettiRain(3000), 300); } else SFX.lose();
   if (onlineEnabled() && s.score > 0) {
     const box = document.createElement("div");
@@ -1581,6 +1774,7 @@ function startMusic() {
   if (!packs.length) return toast("Scegli almeno un genere", "warn");
   try { localStorage.setItem("nexus_music_packs", JSON.stringify(packs.map((p) => p.category))); } catch (e) {}
   $("result-again-btn").onclick = setupMusic;
+  $("result-again-btn").textContent = "Rigioca";
   startRun({ name, cats: packs, mode: musicMode, music: true });
 }
 
@@ -1641,8 +1835,10 @@ async function startTournament() {
     count /= 2;
     rounds.push(Array.from({ length: count }, () => ({ p: [null, null], s: [0, 0], w: null })));
   }
+  trackStart("tournament");
   tournamentState = { rounds, rIdx: 0, mIdx: 0, players };
   $("result-again-btn").onclick = setupTournament;
+  $("result-again-btn").textContent = "Rigioca";
   await showLoading("Torneo", `${players.length} giocatori · eliminazione diretta`, "tourney", "clash");
   renderBracket();
   showScreen("tournament-screen");
@@ -1668,7 +1864,7 @@ function renderBracket() {
   }).join("");
   const m = t.rounds[t.rIdx] && t.rounds[t.rIdx][t.mIdx];
   const btn = $("next-match-btn");
-  btn.textContent = m ? `Gioca: ${m.p[0]} vs ${m.p[1]}` : "Gioca il match";
+  btn.textContent = "Gioca il match";
   btn.onclick = playTournamentMatch;
 }
 
@@ -1758,6 +1954,7 @@ async function playTournamentMatch() {
       setTimeout(() => confettiRain(1200), 200);
     } else {
       recordWin(winner);
+      trackEnd();
       setResultMark("#1", "win");
       $("result-title").textContent = `Campione: ${winner}`;
       $("result-details").innerHTML = `
@@ -1924,9 +2121,11 @@ async function startJeopardy() {
   const candidates = shuffle(board.flatMap((col) => col.filter((c) => c.value >= 200 && !c.used)));
   candidates.slice(0, 2).forEach((c) => (c.dailyDouble = true));
 
+  trackStart("jeopardy");
   jeopardyState = { players, turn: Math.floor(Math.random() * players.length), board, remaining: board.flat().filter((c) => !c.used).length, answered: 0 };
   prefetchImages(board.flat().filter((c) => c.question).map((c) => c.question));
   $("result-again-btn").onclick = setupJeopardy;
+  $("result-again-btn").textContent = "Rigioca";
   await showLoading("Jeopardy", `${categories.length} argomenti · ${players.length} ${players.length === 1 ? "giocatore" : "squadre"}`, "jeo", "flip");
   renderJeopardy();
   showScreen("jeopardy-screen");
@@ -1991,6 +2190,7 @@ function endJeopardyEarly() {
 }
 
 function finishJeopardy() {
+  trackEnd();
   const js = jeopardyState;
   const sorted = [...js.players].sort((a, b) => b.score - a.score);
   const top = sorted.filter((p) => p.score === sorted[0].score);
