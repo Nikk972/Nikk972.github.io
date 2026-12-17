@@ -142,6 +142,9 @@ grant execute on function public.submit_score_v2(text, text, text, integer) to a
 
 -- la vecchia funzione senza parola segreta non serve più
 drop function if exists public.submit_score(text, text, text, integer);
+
+-- aggiorna subito le API di Supabase
+notify pgrst, 'reload schema';
 ```
 
 3. Apri **Project Settings → API** (o il pulsante **Connect**) e copia:
