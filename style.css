@@ -1762,3 +1762,6 @@ html { background: #1e0d5c; }
 .name-modal .secret-wrap.hidden { display: none; }
 .name-modal .secret-wrap small { font-size: .82rem; opacity: .8; line-height: 1.35; }
 .name-modal #name-ok-btn:disabled { opacity: .6; cursor: wait; }
+
+.name-modal .guest-row { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.15); }
+.name-modal .guest-row small { font-size: .8rem; opacity: .75; }
