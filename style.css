@@ -445,7 +445,7 @@ body.in-game .hud-pill { display: none; }
 .select-option:hover { background: rgba(255,255,255,0.12); color: #fff; transform: translateX(4px); }
 .select-option.selected { background: var(--yellow); color: var(--ink); font-weight: 900; }
 
-input[type="text"], textarea {
+input[type="text"], input[type="password"], textarea {
   width: 100%;
   background: var(--panel-solid);
   color: #fff;
@@ -457,7 +457,7 @@ input[type="text"], textarea {
   font-weight: 700;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255,225,77,0.25); }
+input[type="text"]:focus, input[type="password"]:focus, textarea:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255,225,77,0.25); }
 
 /* ---------- PULSANTI ---------- */
 .btn-primary, .btn-secondary, .btn-success, .btn-danger {
@@ -1505,7 +1505,7 @@ button, .cat-tile, .preset-btn { touch-action: manipulation; -webkit-user-select
 .preset-btn { min-height: 64px; align-content: center; }
 .cat-tile span { min-height: 50px; }
 .select-trigger { height: 44px; }
-input[type="text"] { height: 48px; }
+input[type="text"], input[type="password"] { height: 48px; }
 .option-btn { min-height: 64px; }
 .feedback-panel .btn-primary { width: 220px; }
 
@@ -1756,3 +1756,9 @@ html { background: #1e0d5c; }
   .lb-controls .lb-tabs .chip-btn { flex: 1 1 calc(50% - 8px); }
   .lb-rest li { height: 44px; }
 }
+
+/* ---------- PAROLA SEGRETA ---------- */
+.name-modal .secret-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.name-modal .secret-wrap.hidden { display: none; }
+.name-modal .secret-wrap small { font-size: .82rem; opacity: .8; line-height: 1.35; }
+.name-modal #name-ok-btn:disabled { opacity: .6; cursor: wait; }
