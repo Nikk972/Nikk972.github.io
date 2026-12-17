@@ -84,6 +84,15 @@
             <span class="mode-action">Gioca</span>
           </span>
         </button>
+
+        <button type="button" class="mode-card rarity-mythic mode-wide stagger-item" style="--i:4" onclick="openRt()">
+          <span class="mode-top"><span class="mode-badge">Online</span><span class="mode-num">05</span></span>
+          <span class="mode-center"><span class="mode-mark mark-rt">RT</span></span>
+          <span class="mode-footer">
+            <span class="mode-text"><span class="mode-title">Sfida RT</span><span class="mode-desc">1 contro 1 in tempo reale</span></span>
+            <span class="mode-action">Sfida</span>
+          </span>
+        </button>
       </div>
 
       <div class="settings-bar stagger-item" style="--i:4">
@@ -102,7 +111,7 @@
           </div>
         </div>
         <div class="setting-control">
-          <span class="setting-label">Domande (Classica/Torneo)</span>
+          <span class="setting-label">Domande</span>
           <div class="custom-select">
             <input type="hidden" id="rounds-setting" value="10">
             <button type="button" class="select-trigger"><span class="select-value">10 domande</span><svg class="select-arrow" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -153,7 +162,37 @@
     </main>
 
     <!-- 5. DOMANDA -->
+    <main id="rt-screen" class="screen">
+      <h2 class="section-title">Sfida RT</h2>
+      <div class="rt-wrap">
+        <div class="setup-group rt-me">
+          <span class="setting-label">Il tuo tag</span>
+          <div class="rt-id"><strong id="rt-my-name">?</strong><span id="rt-my-tag">#-----</span></div>
+        </div>
+        <div class="setup-group" id="rt-send">
+          <span class="setting-label">Sfida un amico</span>
+          <input type="text" id="rt-target" maxlength="20" placeholder="Nome o #tag" autocomplete="off">
+          <div class="chip-row" id="rt-kind">
+            <button type="button" class="chip-btn on" data-kind="quiz">Tutti gli argomenti</button>
+            <button type="button" class="chip-btn" data-kind="music">Music</button>
+          </div>
+          <button class="btn-primary" type="button" id="rt-send-btn" onclick="rtSendInvite()">Invia sfida</button>
+          <div class="rt-pending hidden" id="rt-pending"></div>
+        </div>
+        <div class="setup-group">
+          <span class="setting-label">Inviti ricevuti</span>
+          <ul class="rt-inbox" id="rt-inbox"><li class="muted">Nessun invito</li></ul>
+        </div>
+        <p class="lb-status" id="rt-status"></p>
+        <div class="actions-row"><button class="btn-secondary" type="button" onclick="goHome()">Menu</button></div>
+      </div>
+    </main>
+
     <main id="question-screen" class="screen">
+      <div class="rt-bar hidden" id="rt-bar">
+        <div class="rt-row me"><span class="rt-name" id="rt-bar-me">Tu</span><div class="rt-track"><i id="rt-fill-me"></i></div><span class="rt-score" id="rt-score-me">0</span></div>
+        <div class="rt-row opp" id="rt-row-opp"><span class="rt-name" id="rt-bar-opp">Avversario</span><div class="rt-track"><i id="rt-fill-opp"></i></div><span class="rt-score" id="rt-score-opp">0</span><span class="rt-flag" id="rt-flag-opp"></span></div>
+      </div>
       <div class="q-topbar">
         <div class="q-meta">
           <span class="chip chip-cat" id="q-category">Categoria</span>
@@ -221,18 +260,20 @@
         <div class="champion-banner" id="champion-banner">Campione</div>
         <div class="podium" id="podium"></div>
         <div class="ceremony-floor" aria-hidden="true"></div>
+        <div class="cine-layer" id="cine-layer" aria-hidden="true"></div>
       </section>
+      <section class="lb-stats hidden" id="lb-stats"></section>
       <p class="lb-status" id="lb-status"></p>
       <ol class="lb-rest" id="lb-rest"></ol>
 
       <div class="actions-row">
         <button class="btn-secondary" type="button" onclick="goHome()">Menu</button>
-        <button class="btn-primary" type="button" onclick="renderLeaderboardPage(true)">Rivedi premiazione</button>
+        <button class="btn-primary" type="button" id="lb-replay-btn" onclick="renderLeaderboardPage(true)">Rivedi premiazione</button>
       </div>
 
       <div class="setup-group lb-footer">
         <div class="name-row">
-          <span>Giochi come <strong id="lb-player-name">?</strong></span>
+          <span>Giochi come <strong id="lb-player-name">?</strong> <span class="my-tag" id="lb-player-tag"></span></span>
           <button type="button" class="chip-btn" onclick="openNameModal(true)">Cambia nome</button>
         </div>
         <details class="cycles-box"><summary>Domande usate</summary>
@@ -257,6 +298,8 @@
   </div>
 
   <!-- CARICAMENTO PARTITA -->
+  <div id="rt-invite" class="rt-invite hidden" role="dialog" aria-live="polite"></div>
+  <div id="rt-count" class="rt-count hidden" aria-hidden="true"></div>
   <div id="loading" class="loading hidden" aria-live="polite"></div>
 
   <!-- OVERLAY VS / DAILY DOUBLE -->
@@ -306,5 +349,6 @@
   <script src="musica.js"></script>
   <script src="online.js"></script>
   <script src="game.js"></script>
+  <script src="sfida.js"></script>
 </body>
 </html>
