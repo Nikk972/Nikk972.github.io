@@ -1326,7 +1326,7 @@ async function sbRpc(fn, body) {
   const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: sbHeaders(), body: JSON.stringify(body) });
   if (!res.ok) {
     let msg = String(res.status);
-    try { const j = await res.json(); msg = j.message || j.hint || msg; } catch (e) {}
+    try { const j = await res.json(); msg = [res.status, j.code, j.message].filter(Boolean).join(" "); } catch (e) {}
     throw new Error(msg);
   }
   return res.json();
@@ -2117,7 +2117,10 @@ async function confirmName() {
     } catch (e) {
       if (/WRONG_SECRET/.test(e.message)) toast("Questo nome è già preso: parola segreta sbagliata", "bad", 3200);
       else if (/SECRET_INVALID/.test(e.message)) toast("Parola segreta non valida (4-64 caratteri)", "warn");
-      else toast("Connessione non riuscita, riprova tra poco", "warn");
+      else if (/PGRST202|^404/.test(e.message)) toast("Database da aggiornare: su Supabase manca lo script 2b del README", "bad", 5000);
+      else if (/Failed to fetch|NetworkError|Load failed/i.test(e.message)) toast("Connessione non riuscita, riprova tra poco", "warn");
+      else toast(`Errore dal database: ${e.message.slice(0, 120)}`, "bad", 6000);
+      console.warn("claim_name:", e.message);
       $("secret-input").focus();
       return;
     } finally {
