@@ -88,9 +88,7 @@ function updateHud(bumpWins = false) {
   const w = $("hud-wins");
   w.textContent = totalWins();
   if (bumpWins) { w.classList.remove("bump"); void w.offsetWidth; w.classList.add("bump"); }
-  const sb = $("sound-btn");
-  sb.textContent = saveData.sound ? "Audio on" : "Audio off";
-  sb.classList.toggle("on", !!saveData.sound);
+  syncSettingsUi();
 }
 
 // ---------- AUDIO (sintetizzato, nessun file) ----------
@@ -130,6 +128,92 @@ function toggleSound() {
   saveData.sound = !saveData.sound;
   persist();
   if (saveData.sound) SFX.click();
+}
+
+// ---------- IMPOSTAZIONI E PAUSA ----------
+const PREFS_DEFAULT = { fx: "full", text: "normal", expl: true, vibe: true };
+const prefs = () => Object.assign({}, PREFS_DEFAULT, saveData.prefs || {});
+function setPref(k, v) { saveData.prefs = Object.assign(prefs(), { [k]: v }); persist(); applyPrefs(); }
+function applyPrefs() {
+  const p = prefs();
+  document.body.classList.toggle("fx-lite", p.fx === "lite");
+  document.body.classList.toggle("text-large", p.text === "large");
+  document.body.classList.toggle("no-expl", !p.expl);
+  syncSettingsUi();
+}
+const fxLite = () => REDUCED || prefs().fx === "lite";
+function vibrate(pattern) { if (prefs().vibe && navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} } }
+function syncSettingsUi() {
+  const p = prefs();
+  const mark = (id, v) => { const el = $(id); if (el) el.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === String(v))); };
+  mark("set-sound", saveData.sound ? 1 : 0);
+  mark("set-fx", p.fx);
+  mark("set-text", p.text);
+  mark("set-expl", p.expl ? 1 : 0);
+  mark("set-vibe", p.vibe ? 1 : 0);
+}
+function initSettings() {
+  const bind = (id, fn) => $(id).querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { fn(b.dataset.v); SFX.click(); }));
+  bind("set-sound", (v) => { saveData.sound = v === "1"; persist(); syncSettingsUi(); });
+  bind("set-fx", (v) => setPref("fx", v));
+  bind("set-text", (v) => setPref("text", v));
+  bind("set-expl", (v) => setPref("expl", v === "1"));
+  bind("set-vibe", (v) => { setPref("vibe", v === "1"); if (v === "1") vibrate(40); });
+  if (!("vibrate" in navigator)) $("set-vibe-row").classList.add("hidden");
+  applyPrefs();
+}
+
+// pausa: si ferma il tempo mentre sono aperte impostazioni o conferma di uscita (non nella Sfida RT, che è dal vivo)
+let paused = null;
+function pauseGame() {
+  if (paused || !inGame() || !Q || Q.answered || Q.opts.rt) return;
+  paused = { at: Date.now(), left: timeLeft, blitz: !!Q.opts.blitz, q: Q };
+  clearInterval(timerInterval);
+  timerInterval = null;
+  if (Q.song) try { Q.song.pause(); } catch (e) {}
+}
+function resumeGame() {
+  const p = paused;
+  paused = null;
+  if (!p || Q !== p.q || Q.answered) return;
+  if (p.blitz) { Q.opts.blitz.addTime(Date.now() - p.at); startBlitzTimer(); return; }
+  if (p.left > 0) {
+    timeLeft = p.left;
+    renderTimer();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      renderTimer();
+      if (timeLeft <= 5 && timeLeft > 0) { $("q-timer-wrap").classList.add("urgent"); SFX.tick(); }
+      if (timeLeft <= 0) { stopTimer(); onTimeout(); }
+    }, 1000);
+  }
+}
+function openSettings() {
+  const game = inGame();
+  $("settings-leave").classList.toggle("hidden", !game);
+  pauseGame();
+  $("settings-pause").classList.toggle("hidden", !paused);
+  initVolumeControls();
+  syncSettingsUi();
+  $("settings-modal").classList.add("open");
+}
+function closeSettings() {
+  $("settings-modal").classList.remove("open");
+  if (!$("leave-modal").classList.contains("open")) resumeGame();
+}
+function askLeave() {
+  if (!inGame()) return goHome();
+  pauseGame();
+  const rt = typeof RT !== "undefined" && RT.m;
+  $("leave-text").textContent = rt ? "Nella Sfida RT conta come ritiro: vince l'avversario." : "I punti di questa partita non verranno salvati.";
+  $("leave-modal").classList.add("open");
+}
+function closeLeave() { $("leave-modal").classList.remove("open"); resumeGame(); }
+function confirmLeave() {
+  $("leave-modal").classList.remove("open");
+  paused = null;
+  leaveArmedUntil = Date.now() + 9999;
+  goHome();
 }
 
 // ---------- TOAST ----------
@@ -225,7 +309,7 @@ function fxLoop(t) {
   else { fx.running = false; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, fx.canvas.width, fx.canvas.height); }
 }
 function burst(x, y, count = 46) {
-  if (REDUCED) return;
+  if (fxLite()) return;
   if (LOW_POWER) count = Math.ceil(count * 0.6);
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2;
@@ -239,7 +323,7 @@ function burst(x, y, count = 46) {
   fxStart();
 }
 function confettiRain(ms = 2600) {
-  if (REDUCED) return;
+  if (fxLite()) return;
   const end = performance.now() + ms, gen = fx.gen, per = LOW_POWER ? 3 : 6;
   (function spawn() {
     if (gen !== fx.gen || document.hidden) return;
@@ -332,6 +416,7 @@ function playClickFx(el, kind) {
   el.classList.remove(hit); void el.offsetWidth; el.classList.add(hit);
   setTimeout(() => el.classList.remove(hit), 900);
   if (kind === "electric") SFX.zap(); else if (kind === "swords") SFX.clang(); else if (kind === "flip") SFX.flip(); else SFX.select();
+  if (fxLite()) return;
   if (REDUCED || kind === "flip") return;
   const r = el.getBoundingClientRect();
   const pad = kind === "swords" ? 70 : 44;
@@ -388,6 +473,7 @@ function playClickFx(el, kind) {
 // ---------- CARICAMENTO PARTITA ----------
 async function showLoading(modeText, sub, cls, fx) {
   if (REDUCED || window.NEXUS_FAST) return;
+  if (prefs().fx === "lite") { await sleep(250); return; }
   const el = $("loading");
   const title = "NEXUS ARENA".split("").map((c, i) => (c === " " ? '<span class="gap"></span>' : `<span style="--i:${i}" class="${i > 5 ? "y" : ""}">${c}</span>`)).join("");
   el.innerHTML = `<div class="ld-logo">${title}</div><div class="ld-tag">TRIVIA</div>
@@ -678,6 +764,7 @@ function showScreen(id) {
   target.classList.add("active");
   initCustomSelects(target);
   document.body.classList.toggle("in-game", GAME_SCREENS.has(id));
+  document.body.classList.toggle("on-menu", id === "menu-screen");
   document.body.classList.toggle("theme-music", musicActive && id !== "menu-screen");
   if (id !== "question-screen") stopSong();
   window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
@@ -691,11 +778,7 @@ function navigateTo(screenId, tabIndex = 0) {
 function inGame() { return document.body.classList.contains("in-game"); }
 let leaveArmedUntil = 0;
 function goHome() {
-  if (inGame() && Date.now() > leaveArmedUntil) {
-    leaveArmedUntil = Date.now() + 2500;
-    toast("Tocca di nuovo per uscire dalla partita", "warn", 2400);
-    return;
-  }
+  if (inGame() && Date.now() > leaveArmedUntil) return askLeave();
   leaveArmedUntil = 0;
   stopTimer();
   stopSong();
@@ -1089,10 +1172,12 @@ function resolveAnswer(ok, timeout, originEl, tl) {
 
   if (ok) {
     SFX.correct();
+    vibrate(30);
     screenFlash("good");
     burstFromEl(originEl, 60);
   } else {
     SFX.wrong();
+    vibrate([60, 40, 60]);
     screenFlash("bad");
     const stage = $("question-stage");
     stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
@@ -1330,10 +1415,10 @@ function buildRun(cats, mode, rounds, opts = {}) {
 }
 
 // domande dal server se c'è la banca online, altrimenti dai file del gioco
-async function runQuestions(cats, mode, rounds, diffs, music) {
+async function runQuestions(cats, mode, rounds, diffs, music, withPlayer = null) {
   if (Bank.remote) {
     try {
-      const qs = await Bank.run(cats, mode, rounds, diffs, music ? "music" : "quiz");
+      const qs = await Bank.run(cats, mode, rounds, diffs, music ? "music" : "quiz", withPlayer);
       if (qs && qs.length) return { questions: qs, remote: true };
     } catch (e) { /* rete giù: file locali */ }
   }
@@ -2555,8 +2640,18 @@ function closeModals(resetTab = true) {
   document.querySelectorAll(".modal.open").forEach((m) => { if (m.id !== "name-modal" || m.dataset.closable) m.classList.remove("open"); });
   if (resetTab) updateNavIndicator(0);
 }
-function handleBackdropClick(e, id) { if (e.target.id === id) closeModals(); }
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModals(); });
+function handleBackdropClick(e, id) {
+  if (e.target.id !== id) return;
+  if (id === "settings-modal") return closeSettings();
+  if (id === "leave-modal") return closeLeave();
+  closeModals();
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if ($("leave-modal").classList.contains("open")) return closeLeave();
+  if ($("settings-modal").classList.contains("open")) return closeSettings();
+  closeModals();
+});
 
 // ---------- AVVIO ----------
 window.addEventListener("DOMContentLoaded", () => {
@@ -2572,6 +2667,7 @@ window.addEventListener("DOMContentLoaded", () => {
   $("secret-input").addEventListener("keydown", (e) => { if (e.key === "Enter") confirmName(); });
   Bank.init();
   migrateSecret();
+  initSettings();
   if (!saveData.playerName || saveData.guest) openNameModal(false, "new");
   else if (onlineEnabled() && !saveData.secret) openNameModal(false, "protect");
   else setTimeout(() => toast(`Bentornato, ${saveData.playerName}!`, "info", 2000), 500);

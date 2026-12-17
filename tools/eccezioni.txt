@@ -13,3 +13,13 @@ A04 pop53
 A04 rit38
 A04 und42
 A04 vid18
+A01 hip04 hip57   # città e vero nome di Kendrick Lamar: fatti diversi
+A01 rit09 rit49   # città e vero nome di Fabri Fibra
+A01 sci01 sci37   # numero di pianeti e pianeta più grande
+A01 sci24 sci47   # numero atomico di carbonio e ossigeno
+A02 spo12 spo59   # più Mondiali vinti e tutte le partecipazioni
+A01 sci01 sci-00006   # numero di pianeti e pianeta più caldo
+A01 sto10 sto-00004   # Alpi e Pirenei: catene diverse
+A02 sto11 sto-00005   # Danubio: più Paesi attraversati e Budapest
+A01 sci52 sci-00012   # unità della forza e della frequenza
+A01 mit-00004 mit-00005   # dea della caccia e dea dell'amore

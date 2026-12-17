@@ -1,0 +1,737 @@
+{
+  "obiettivo_totale": 10000,
+  "difficolta": {
+    "1": 0.35,
+    "2": 0.35,
+    "3": 0.3
+  },
+  "nota": "Quote di riferimento per arrivare all'obiettivo, COMPRESE le domande già presenti. Servono a decidere su cosa scrivere i prossimi lotti.",
+  "categorie": [
+    {
+      "nome": "Storia & Geografia",
+      "sezione": "quiz",
+      "codice": "sto",
+      "totale": 1000,
+      "note": "Fatti storici e geografici stabili e verificabili. Niente politica attuale.",
+      "sotto": [
+        [
+          "Antichità e Roma",
+          3
+        ],
+        [
+          "Medioevo e Rinascimento",
+          2
+        ],
+        [
+          "Età moderna e rivoluzioni",
+          2
+        ],
+        [
+          "Novecento e guerre mondiali",
+          3
+        ],
+        [
+          "Storia contemporanea (1945-2015)",
+          2
+        ],
+        [
+          "Capitali e Stati",
+          3
+        ],
+        [
+          "Fiumi, monti, laghi e mari",
+          2
+        ],
+        [
+          "Bandiere e simboli",
+          1
+        ],
+        [
+          "Esploratori e scoperte",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Scienza & Tech",
+      "sezione": "quiz",
+      "codice": "sci",
+      "totale": 900,
+      "note": "Scienza consolidata, niente notizie recenti o dati che cambiano.",
+      "sotto": [
+        [
+          "Corpo umano",
+          2
+        ],
+        [
+          "Chimica ed elementi",
+          2
+        ],
+        [
+          "Fisica di tutti i giorni",
+          2
+        ],
+        [
+          "Astronomia e spazio",
+          2
+        ],
+        [
+          "Terra, clima e vulcani",
+          1
+        ],
+        [
+          "Invenzioni e inventori",
+          2
+        ],
+        [
+          "Informatica e internet",
+          2
+        ],
+        [
+          "Matematica e numeri curiosi",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Cinema & Serie TV",
+      "sezione": "quiz",
+      "codice": "cin",
+      "totale": 900,
+      "note": "Film e serie conosciuti. Nessuna battuta citata oltre poche parole.",
+      "sotto": [
+        [
+          "Classici del cinema",
+          2
+        ],
+        [
+          "Saghe e blockbuster",
+          2
+        ],
+        [
+          "Animazione (Disney, Pixar, Ghibli)",
+          2
+        ],
+        [
+          "Serie TV internazionali",
+          2
+        ],
+        [
+          "Serie e fiction italiane",
+          1
+        ],
+        [
+          "Registi",
+          1
+        ],
+        [
+          "Attori e personaggi",
+          2
+        ],
+        [
+          "Oscar e festival",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Videogiochi",
+      "sezione": "quiz",
+      "codice": "vid",
+      "totale": 800,
+      "note": "Pubblico giovane e gamer: Nintendo, Call of Duty (anche Zombi), Fortnite, Minecraft, retro.",
+      "sotto": [
+        [
+          "Nintendo e Mario Kart",
+          2
+        ],
+        [
+          "PlayStation e Xbox",
+          2
+        ],
+        [
+          "Sparatutto e Call of Duty",
+          2
+        ],
+        [
+          "Battle royale e giochi online",
+          2
+        ],
+        [
+          "Minecraft, Roblox e sandbox",
+          1
+        ],
+        [
+          "Retro gaming e arcade",
+          1
+        ],
+        [
+          "Studi e sviluppatori",
+          1
+        ],
+        [
+          "eSport e streaming",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Sport",
+      "sezione": "quiz",
+      "codice": "spo",
+      "totale": 750,
+      "note": "Record e vincitori solo con l'anno indicato nella domanda.",
+      "sotto": [
+        [
+          "Calcio italiano",
+          3
+        ],
+        [
+          "Calcio internazionale e Mondiali",
+          2
+        ],
+        [
+          "Olimpiadi",
+          2
+        ],
+        [
+          "Formula 1 e MotoGP",
+          2
+        ],
+        [
+          "Tennis",
+          1
+        ],
+        [
+          "Basket e NBA",
+          1
+        ],
+        [
+          "Ciclismo e atletica",
+          1
+        ],
+        [
+          "Regole e curiosità degli sport",
+          2
+        ]
+      ]
+    },
+    {
+      "nome": "Arte & Letteratura",
+      "sezione": "quiz",
+      "codice": "art",
+      "totale": 650,
+      "note": "Mai citare versi o brani di opere: si chiede di autori, titoli, personaggi, epoche.",
+      "sotto": [
+        [
+          "Pittura italiana",
+          2
+        ],
+        [
+          "Arte moderna e contemporanea",
+          2
+        ],
+        [
+          "Scultura e architettura",
+          1
+        ],
+        [
+          "Letteratura italiana",
+          2
+        ],
+        [
+          "Classici stranieri",
+          2
+        ],
+        [
+          "Musei e opere famose",
+          1
+        ],
+        [
+          "Filosofi e idee",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Natura & Animali",
+      "sezione": "quiz",
+      "codice": "nat",
+      "totale": 650,
+      "note": "",
+      "sotto": [
+        [
+          "Mammiferi",
+          2
+        ],
+        [
+          "Uccelli",
+          1
+        ],
+        [
+          "Mari e oceani",
+          2
+        ],
+        [
+          "Insetti e piccoli animali",
+          1
+        ],
+        [
+          "Piante e alberi",
+          1
+        ],
+        [
+          "Ecosistemi e parchi",
+          1
+        ],
+        [
+          "Record del mondo animale",
+          1
+        ],
+        [
+          "Dinosauri e preistoria",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Italia",
+      "sezione": "quiz",
+      "codice": "ita",
+      "totale": 650,
+      "note": "Italia per italiani: città, borghi, tradizioni, modi di dire. Niente politica attuale.",
+      "sotto": [
+        [
+          "Regioni e città",
+          2
+        ],
+        [
+          "Monumenti e borghi",
+          2
+        ],
+        [
+          "Tradizioni e feste",
+          1
+        ],
+        [
+          "Dialetti e modi di dire",
+          1
+        ],
+        [
+          "Storia d'Italia",
+          2
+        ],
+        [
+          "Istituzioni e Costituzione",
+          1
+        ],
+        [
+          "Made in Italy e marchi storici",
+          1
+        ],
+        [
+          "Italiani famosi",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Cultura Pop & Web",
+      "sezione": "quiz",
+      "codice": "pop",
+      "totale": 600,
+      "note": "Fatti stabili e datati. Niente numeri di follower o classifiche che cambiano.",
+      "sotto": [
+        [
+          "Social network e app",
+          2
+        ],
+        [
+          "YouTuber e streamer",
+          2
+        ],
+        [
+          "Brand e loghi",
+          1
+        ],
+        [
+          "Tormentoni e mode",
+          1
+        ],
+        [
+          "Tecnologia di consumo",
+          1
+        ],
+        [
+          "Giochi da tavolo e di carte",
+          1
+        ],
+        [
+          "Reality e TV",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Cibo & Cucina",
+      "sezione": "quiz",
+      "codice": "cuc",
+      "totale": 450,
+      "note": "",
+      "sotto": [
+        [
+          "Cucina regionale italiana",
+          3
+        ],
+        [
+          "Cucine del mondo",
+          2
+        ],
+        [
+          "Ingredienti e spezie",
+          1
+        ],
+        [
+          "Dolci e pasticceria",
+          1
+        ],
+        [
+          "Bevande e caffè",
+          1
+        ],
+        [
+          "Prodotti DOP e IGP",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Musica",
+      "sezione": "quiz",
+      "codice": "mus",
+      "totale": 450,
+      "note": "Mai citare testi di canzoni. Domande su artisti, strumenti, storia, album.",
+      "sotto": [
+        [
+          "Storia della musica",
+          1
+        ],
+        [
+          "Strumenti",
+          1
+        ],
+        [
+          "Classica e opera",
+          1
+        ],
+        [
+          "Rock e band storiche",
+          2
+        ],
+        [
+          "Cantautori italiani",
+          2
+        ],
+        [
+          "Sanremo e festival",
+          1
+        ],
+        [
+          "Teoria musicale di base",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Mitologia & Leggende",
+      "sezione": "quiz",
+      "codice": "mit",
+      "totale": 400,
+      "note": "",
+      "sotto": [
+        [
+          "Mitologia greca",
+          3
+        ],
+        [
+          "Mitologia romana",
+          1
+        ],
+        [
+          "Mitologia norrena",
+          2
+        ],
+        [
+          "Egitto e Mesopotamia",
+          1
+        ],
+        [
+          "Creature e leggende",
+          1
+        ],
+        [
+          "Folklore italiano",
+          1
+        ],
+        [
+          "Mitologie del mondo",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Meme & Discord",
+      "sezione": "quiz",
+      "codice": "mem",
+      "totale": 350,
+      "note": "Tono scherzoso e trend, ma sempre con una sola risposta giusta e verificabile. Niente volgarità.",
+      "sotto": [
+        [
+          "Slang di internet",
+          2
+        ],
+        [
+          "Meme storici",
+          2
+        ],
+        [
+          "Discord e community",
+          1
+        ],
+        [
+          "Gergo gaming",
+          2
+        ],
+        [
+          "Emoji e reaction",
+          1
+        ],
+        [
+          "Fenomeni virali",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Anime & Fumetti",
+      "sezione": "quiz",
+      "codice": "ani",
+      "totale": 450,
+      "note": "Categoria nuova. Manga, anime, fumetti americani e italiani.",
+      "sotto": [
+        [
+          "Manga e anime shonen",
+          3
+        ],
+        [
+          "Anime classici",
+          1
+        ],
+        [
+          "Studio Ghibli e film d'animazione giapponesi",
+          1
+        ],
+        [
+          "Fumetti Marvel",
+          2
+        ],
+        [
+          "Fumetti DC",
+          1
+        ],
+        [
+          "Fumetto italiano (Bonelli, Topolino)",
+          1
+        ],
+        [
+          "Manga e webtoon recenti",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Rap Italiano",
+      "sezione": "music",
+      "codice": "rit",
+      "totale": 200,
+      "macro": "Music Challenge",
+      "note": "Mai citare testi. Domande su artisti, album, anni, featuring, città, crew.",
+      "sotto": [
+        [
+          "Artisti e origini",
+          2
+        ],
+        [
+          "Album e anni di uscita",
+          2
+        ],
+        [
+          "Featuring e collaborazioni",
+          1
+        ],
+        [
+          "Premi, classifiche e Sanremo",
+          1
+        ],
+        [
+          "Produttori, crew ed etichette",
+          1
+        ],
+        [
+          "Storia del rap italiano",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Trap",
+      "sezione": "music",
+      "codice": "trp",
+      "totale": 150,
+      "macro": "Music Challenge",
+      "note": "Trap italiana e americana. Mai citare testi.",
+      "sotto": [
+        [
+          "Artisti e origini",
+          2
+        ],
+        [
+          "Album e anni di uscita",
+          2
+        ],
+        [
+          "Featuring e collaborazioni",
+          1
+        ],
+        [
+          "Produttori ed etichette",
+          1
+        ],
+        [
+          "Storia della trap",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Hip Hop USA",
+      "sezione": "music",
+      "codice": "hip",
+      "totale": 200,
+      "macro": "Music Challenge",
+      "note": "Mai citare testi.",
+      "sotto": [
+        [
+          "Artisti e origini",
+          2
+        ],
+        [
+          "Album classici",
+          2
+        ],
+        [
+          "Featuring e collaborazioni",
+          1
+        ],
+        [
+          "Grammy e record",
+          1
+        ],
+        [
+          "Produttori ed etichette",
+          1
+        ],
+        [
+          "Storia dell'hip hop",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Pop Internazionale",
+      "sezione": "music",
+      "codice": "ppi",
+      "totale": 175,
+      "macro": "Music Challenge",
+      "note": "Mai citare testi.",
+      "sotto": [
+        [
+          "Artisti e carriere",
+          2
+        ],
+        [
+          "Album e singoli",
+          2
+        ],
+        [
+          "Collaborazioni",
+          1
+        ],
+        [
+          "Premi e record",
+          1
+        ],
+        [
+          "Pop anni '80-'00",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Pop Italiano",
+      "sezione": "music",
+      "codice": "pit",
+      "totale": 175,
+      "macro": "Music Challenge",
+      "note": "Mai citare testi.",
+      "sotto": [
+        [
+          "Artisti e carriere",
+          2
+        ],
+        [
+          "Album e singoli",
+          2
+        ],
+        [
+          "Sanremo",
+          2
+        ],
+        [
+          "Duetti e collaborazioni",
+          1
+        ],
+        [
+          "Pop italiano anni '60-'00",
+          1
+        ]
+      ]
+    },
+    {
+      "nome": "Underground",
+      "sezione": "music",
+      "codice": "und",
+      "totale": 100,
+      "macro": "Music Challenge",
+      "note": "SOLO vero underground, mai mainstream: Colle der Fomento, Kaos, Sangue Misto, Assalti Frontali, Wu-Tang Clan, MF DOOM, Madlib, J Dilla, Run the Jewels, Aesop Rock, Mobb Deep e simili. Mai citare testi.",
+      "sotto": [
+        [
+          "Underground italiano",
+          2
+        ],
+        [
+          "Underground USA",
+          2
+        ],
+        [
+          "Produttori e beatmaker",
+          1
+        ],
+        [
+          "Album di culto",
+          1
+        ]
+      ]
+    }
+  ]
+}

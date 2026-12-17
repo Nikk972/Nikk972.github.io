@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="on-menu">
   <div class="bg-rays" aria-hidden="true"></div>
   <div class="bg-stripes" aria-hidden="true"></div>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
@@ -21,15 +21,25 @@
   <div class="app-container">
     <!-- HUD SUPERIORE -->
     <header class="topbar">
-      <button class="brand" type="button" onclick="goHome()" aria-label="Torna al menu">
+      <div class="tb-side tb-left">
+        <button class="tb-btn tb-menu" id="tb-menu" type="button" onclick="goHome()" aria-label="Torna al menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Menu</span>
+        </button>
+        <button class="tb-btn tb-exit" id="tb-exit" type="button" onclick="askLeave()" aria-label="Abbandona partita">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>
+        </button>
+      </div>
+      <button class="brand" type="button" onclick="goHome()" aria-label="NEXUS ARENA, torna al menu">
         <span class="brand-core"></span>
         <span class="brand-name">NEXUS ARENA</span>
         <span class="brand-tag">TRIVIA</span>
       </button>
-      <div class="header-actions">
+      <div class="tb-side tb-right">
         <span class="hud-pill">USATE <strong id="hud-used">0</strong></span>
         <span class="hud-pill hud-gold">VITTORIE <strong id="hud-wins">0</strong></span>
-        <button class="icon-btn" id="sound-btn" type="button" onclick="toggleSound()" aria-label="Audio on/off">Audio off</button>
+        <button class="tb-btn tb-gear" id="tb-settings" type="button" onclick="openSettings()" aria-label="Impostazioni">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5"/><circle cx="12" cy="12" r="6.6"/></svg>
+        </button>
       </div>
     </header>
 
@@ -49,7 +59,7 @@
       </div>
 
       <div class="modes-grid">
-        <button type="button" class="mode-card rarity-rare stagger-item" style="--i:0" onclick="setupSingle()">
+        <button type="button" class="mode-card rarity-rare stagger-item" data-cover="single" style="--i:0" onclick="setupSingle()">
           <span class="mode-top"><span class="mode-badge">Solo</span><span class="mode-num">01</span></span>
           <span class="mode-center"><span class="mode-mark">1P</span></span>
           <span class="mode-footer">
@@ -58,7 +68,7 @@
           </span>
         </button>
 
-        <button type="button" class="mode-card rarity-legend stagger-item" style="--i:1" onclick="setupTournament()">
+        <button type="button" class="mode-card rarity-legend stagger-item" data-cover="tourney" style="--i:1" onclick="setupTournament()">
           <span class="mode-top"><span class="mode-badge">Eliminazione</span><span class="mode-num">02</span></span>
           <span class="mode-center"><span class="mode-mark">VS</span></span>
           <span class="mode-footer">
@@ -67,7 +77,7 @@
           </span>
         </button>
 
-        <button type="button" class="mode-card rarity-epic stagger-item" style="--i:2" onclick="setupJeopardy()">
+        <button type="button" class="mode-card rarity-epic stagger-item" data-cover="jeo" style="--i:2" onclick="setupJeopardy()">
           <span class="mode-top"><span class="mode-badge">Squadre</span><span class="mode-num">03</span></span>
           <span class="mode-center"><span class="mode-mark">6x5</span></span>
           <span class="mode-footer">
@@ -76,7 +86,7 @@
           </span>
         </button>
 
-        <button type="button" class="mode-card rarity-music stagger-item" style="--i:3" onclick="setupMusic()">
+        <button type="button" class="mode-card rarity-music stagger-item" data-cover="music" style="--i:3" onclick="setupMusic()">
           <span class="mode-top"><span class="mode-badge">Nuovo</span><span class="mode-num">04</span></span>
           <span class="mode-center"><span class="mode-mark mark-eq"><i></i><i></i><i></i><i></i><i></i></span></span>
           <span class="mode-footer">
@@ -85,7 +95,7 @@
           </span>
         </button>
 
-        <button type="button" class="mode-card rarity-mythic mode-wide stagger-item" style="--i:4" onclick="openRt()">
+        <button type="button" class="mode-card rarity-mythic mode-wide stagger-item" data-cover="rt" style="--i:4" onclick="openRt()">
           <span class="mode-top"><span class="mode-badge">Online</span><span class="mode-num">05</span></span>
           <span class="mode-center"><span class="mode-mark mark-rt">RT</span></span>
           <span class="mode-footer">
@@ -297,6 +307,36 @@
   </div>
 
   <!-- CARICAMENTO PARTITA -->
+  <!-- IMPOSTAZIONI -->
+  <div id="settings-modal" class="modal" onclick="handleBackdropClick(event, 'settings-modal')">
+    <div class="modal-box settings-box">
+      <h3>Impostazioni</h3>
+      <p class="settings-pause hidden" id="settings-pause">Partita in pausa</p>
+      <div class="set-row"><span>Suoni</span><div class="seg" id="set-sound"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+      <div class="set-row"><span>Volume</span><div class="vol-control"><input type="range" class="vol-range" min="0" max="100" step="5" aria-label="Volume"><span class="vol-value"></span></div></div>
+      <div class="set-row"><span>Effetti visivi</span><div class="seg" id="set-fx"><button type="button" data-v="full">Pieni</button><button type="button" data-v="lite">Leggeri</button></div></div>
+      <div class="set-row"><span>Testo domande</span><div class="seg" id="set-text"><button type="button" data-v="normal">Normale</button><button type="button" data-v="large">Grande</button></div></div>
+      <div class="set-row"><span>Spiegazioni</span><div class="seg" id="set-expl"><button type="button" data-v="1">Mostra</button><button type="button" data-v="0">Nascondi</button></div></div>
+      <div class="set-row" id="set-vibe-row"><span>Vibrazione</span><div class="seg" id="set-vibe"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+      <div class="actions-row">
+        <button class="btn-danger btn-sm hidden" type="button" id="settings-leave" onclick="closeSettings(); askLeave()">Abbandona</button>
+        <button class="btn-primary btn-sm" type="button" onclick="closeSettings()">Fatto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFERMA USCITA -->
+  <div id="leave-modal" class="modal" onclick="handleBackdropClick(event, 'leave-modal')">
+    <div class="modal-box leave-box">
+      <h3>Abbandonare la partita?</h3>
+      <p id="leave-text">I punti di questa partita non verranno salvati.</p>
+      <div class="actions-row">
+        <button class="btn-secondary" type="button" onclick="closeLeave()">Continua a giocare</button>
+        <button class="btn-danger" type="button" onclick="confirmLeave()">Abbandona</button>
+      </div>
+    </div>
+  </div>
+
   <!-- SEGNALA ERRORE -->
   <div id="report-modal" class="modal" onclick="handleBackdropClick(event, 'report-modal')">
     <div class="modal-box">
@@ -364,5 +404,6 @@
   <script src="game.js"></script>
   <script src="banca.js"></script>
   <script src="sfida.js"></script>
+  <script src="copertine.js"></script>
 </body>
 </html>

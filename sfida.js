@@ -61,10 +61,11 @@ function openRt() {
   rtPoll(true);
 }
 
-async function rtPickQuestions(kind) {
+async function rtPickQuestions(kind, target) {
   const n = Math.max(5, Math.min(15, +$("rounds-setting").value || 10));
   const music = kind === "music";
-  const got = await runQuestions(Bank.cats(music ? "music" : "quiz"), "classic", n, null, music);
+  // domande mai viste né da te né dall'avversario
+  const got = await runQuestions(Bank.cats(music ? "music" : "quiz"), "classic", n, null, music, target);
   return got.questions.map((q) => q.id);
 }
 
@@ -77,7 +78,7 @@ async function rtSendInvite() {
   RT.busy = true;
   $("rt-send-btn").disabled = true;
   try {
-    const m = await sbRpc("rt_invite", { ...rtAuth(), p_target: target, p_opts: { kind, timer }, p_questions: await rtPickQuestions(kind) });
+    const m = await sbRpc("rt_invite", { ...rtAuth(), p_target: target, p_opts: { kind, timer }, p_questions: await rtPickQuestions(kind, target) });
     RT.pending = { id: m.id, name: m.opp.name, tag: m.opp.tag, status: "invited" };
     SFX.whoosh();
     renderRtPending();
@@ -266,6 +267,7 @@ function rtAskNext() {
     progress: [g.idx + 1, g.questions.length],
     powerups: g.powers,
     timer: g.timer,
+    rt: true,
     fx: "clash",
     onResolve(ok, bonus) {
       g.answered++;

@@ -17,7 +17,9 @@ Quiz per browser, pensato per telefono e per schermo condiviso. Si gioca su http
 | `musica.js` | 360 domande musicali, 60 per genere |
 | `sfida.js` | Sfida RT: inviti, partita in tempo reale, risultato |
 | `sql/` | script del database da lanciare su Supabase |
-| `tools/` | controllo doppioni e anomalie, esportazione delle domande |
+| `tools/` | controllo doppioni e anomalie, creazione dei lotti |
+| `domande_nuove/` | archivio delle domande aggiunte a lotti |
+| `copertine.js` | copertine disegnate delle modalità |
 | `banca.js` | domande da Supabase, filtri, domande già viste |
 | `online.js` | indirizzo e chiave pubblica di Supabase per le classifiche online |
 
@@ -34,6 +36,8 @@ Gli script sono nella cartella `sql/` e vanno lanciati **in ordine**, una volta 
 | `02_sfida.sql` | Sfida RT, #tag, statistiche giocatori |
 | `03_step1_upgrade.sql` | banca domande online, domande già viste per giocatore, filtri difficoltà, spiegazioni, segnalazioni, classifica della settimana, serie migliore, password con hash |
 | `04_import_domande.sql` | carica le domande di `domande.js` e `musica.js` (generato da `tools/esporta_sql.py`) |
+| `06_sfida_domande_nuove.sql` | Sfida RT: domande mai viste da nessuno dei due giocatori |
+| `lotti/lotto-001.sql` … | i lotti di domande nuove |
 
 Chiavi: in `online.js` va solo il **Project URL** e la chiave **anon / publishable**. La chiave `service_role` / `secret` non va mai nel sito né su GitHub.
 
@@ -57,6 +61,15 @@ Controlla domande.js e musica.js (o file JSON) e segnala:
 Le segnalazioni controllate e lasciate così vanno in `tools/eccezioni.txt`, così non ricompaiono. Opzioni: `--json report.json` salva tutto, `--soglia 0.6` è più severo sui quasi-doppioni, `--solo-errori`.
 
 Dopo aver cambiato le domande: `python tools/esporta_sql.py` rigenera `sql/04_import_domande.sql` (rifiuta di farlo se ci sono errori).
+
+## Domande nuove a lotti (senza API, senza chiavi)
+
+Le domande nuove si scrivono a mano a lotti. Ogni lotto ha tre file:
+- `domande_nuove/sorgenti/lotto_001.py`: le domande come vengono scritte (categoria, difficoltà 1-3, testo, risposta giusta, 3 sbagliate, spiegazione);
+- `domande_nuove/lotto-001.json`: l'archivio, con gli id assegnati;
+- `sql/lotti/lotto-001.sql`: da incollare in Supabase → SQL Editor → New query → Run. Si può rilanciare: non crea doppioni.
+
+`python tools/nuovo_lotto.py 001` crea JSON e SQL e prima confronta il lotto con **tutte** le domande esistenti (domande.js, musica.js e i lotti precedenti): se trova doppioni o errori si ferma. Le quote di riferimento per categoria e difficoltà sono in `tools/piano.json`.
 
 ## Aggiungere domande
 Scrivi la risposta giusta per prima: il gioco mescola le risposte a ogni partita e non mette mai la giusta nella stessa posizione due volte di fila.

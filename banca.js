@@ -108,10 +108,16 @@ const Bank = {
     return onlineReady() ? { p_name: saveData.playerName, p_secret: saveData.secret } : { p_name: null, p_secret: null };
   },
 
-  async fetch(plan, exclude = []) {
+  async fetch(plan, exclude = [], withPlayer = null) {
     const guest = !onlineReady();
     const ex = [...new Set([...exclude, ...(guest ? saveData.recent.slice(0, 300) : [])])].slice(0, 400);
-    const r = await sbRpc("get_questions", { ...this.auth(), p_plan: plan, p_exclude: ex });
+    const body = { ...this.auth(), p_plan: plan, p_exclude: ex };
+    let r;
+    if (withPlayer && !guest) {
+      try { r = await sbRpc("get_questions", { ...body, p_with: withPlayer }); }
+      catch (e) { if (!/PGRST202|^404/.test(e.message)) throw e; }     // database senza lo script 06
+    }
+    if (!r) r = await sbRpc("get_questions", body);
     return (r && Array.isArray(r.questions) ? r.questions : []).map((row) => this.toGame(row));
   },
 
@@ -126,7 +132,7 @@ const Bank = {
   },
 
   // domande per Singolo / Music / Sfida RT
-  async run(cats, mode, rounds, diffs, section) {
+  async run(cats, mode, rounds, diffs, section, withPlayer = null) {
     const lv = diffs && diffs.length ? diffs : LEVELS;
     const names = cats.map((c) => c.category);
     let plan;
@@ -140,7 +146,13 @@ const Bank = {
     } else {
       plan = [{ section, categories: names, difficulty: lv, n: 45 }];
     }
-    const list = await this.fetch(plan);
+    let list = await this.fetch(plan, [], withPlayer);
+    // una difficoltà con poche domande: si completa con le altre scelte
+    const want = mode === "classic" ? rounds : 12;
+    if (list.length < want) {
+      const more = await this.fetch([{ section, categories: names, difficulty: lv, n: want - list.length }], list.map((q) => q.id), withPlayer);
+      list = list.concat(more);
+    }
     if (!list.length) return null;
     return buildRun(this.group(list, section), mode, rounds, { fresh: true });
   },
@@ -161,7 +173,13 @@ const Bank = {
       plan.push({ section: "quiz", categories: [c.category], difficulty: [2], n: 1 });
       plan.push({ section: "quiz", categories: [c.category], difficulty: [3], n: 2 });
     });
-    const list = await this.fetch(plan);
+    let list = await this.fetch(plan);
+    // colonne incomplete (argomento con poche domande di un livello): si completa con gli altri livelli
+    const short = categories.filter((c) => list.filter((q) => q.category === c.category).length < 5);
+    if (short.length) {
+      const extra = await this.fetch(short.map((c) => ({ section: "quiz", categories: [c.category], n: 5 - list.filter((q) => q.category === c.category).length })), list.map((q) => q.id));
+      list = list.concat(extra);
+    }
     const cols = {};
     categories.forEach((c) => {
       const mine = list.filter((q) => q.category === c.category);

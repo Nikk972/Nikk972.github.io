@@ -174,7 +174,8 @@ def normalize_record(q, section, category, path):
 STOP = set("""il lo la i gli le un uno una di del dello della dei degli delle a al allo alla ai agli alle da dal dallo
 dalla dai dagli dalle in nel nello nella nei negli nelle con su sul sullo sulla sui sugli sulle per tra fra e ed o od
 che chi cosa quale quali come quando dove quanto quanti quante perche è e' sono era erano ha hanno ho si non piu più
-questo questa quello quella vero falso nome si chiama chiamano chiamava famoso famosa anno the of and to""".split())
+questo questa quello quella vero falso nome si chiama chiamano chiamava famoso famosa anno the of and to
+dell nell dall sull all coll qual quale quali cui suo sua suoi sue loro ogni viene vengono fatto fatta""".split())
 
 
 def plain(s):
@@ -190,7 +191,8 @@ def soft(s):
 
 
 def tokens(s):
-    return {w for w in plain(s).split() if len(w) >= 3 and w not in STOP}
+    # radice semplice: le prime 6 lettere (propose / proposto, dipinto / dipinse contano come la stessa parola)
+    return {w[:6] for w in plain(s).split() if len(w) >= 3 and w not in STOP}
 
 
 def correct_text(r):
@@ -358,7 +360,7 @@ def check_records(recs, rep: Report, soglia: float):
                 ans = tokens(correct_text(mc) or "")
                 if ans and ans <= tokens(tf["question"]) and sim >= 0.2:
                     rep.add("A", "A02", mc, f"stesso fatto anche come Vero/Falso (risposta «{correct_text(mc)}»)", tf)
-            elif same_answer and sim >= 0.4 and len(plain(ca)) >= 3 and plain(ca) not in ("vero", "falso"):
+            elif same_answer and plain(ca) not in ("vero", "falso") and (sim >= 0.4 or (sim >= 0.28 and len(plain(ca)) >= 5 and not plain(ca).isdigit())):
                 rep.add("A", "A02", ra, f"stessa risposta «{ca}» e domanda simile ({sim:.0%}): forse chiede la stessa cosa", rb)
 
     # --- immagini ripetute nella stessa categoria
