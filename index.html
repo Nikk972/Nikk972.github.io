@@ -269,13 +269,17 @@
   <!-- MODALE NOME (primo avvio) -->
   <div id="name-modal" class="modal name-modal">
     <div class="modal-box">
-      <div class="name-badge">Nuovo giocatore</div>
-      <h3>Come ti chiami?</h3>
-      <p>Il nome compare nelle classifiche e nell'Albo d'Oro. Puoi cambiarlo quando vuoi da «Classifiche».</p>
+      <div class="name-badge" id="name-badge">Nuovo giocatore</div>
+      <h3 id="name-title">Come ti chiami?</h3>
+      <p id="name-text">Il nome compare nelle classifiche e nell'Albo d'Oro. Puoi cambiarlo quando vuoi da «Classifiche».</p>
       <input type="text" id="name-input" maxlength="20" placeholder="Il tuo nome da battaglia" autocomplete="nickname">
+      <div id="secret-wrap" class="secret-wrap hidden">
+        <input type="password" id="secret-input" maxlength="64" placeholder="Parola segreta" autocomplete="off">
+        <small>Solo per il gioco: non usare una password vera. Ricordatela, serve per giocare come te da un altro dispositivo.</small>
+      </div>
       <div class="actions-row">
         <button class="btn-secondary btn-sm hidden" type="button" id="name-close-btn" onclick="document.getElementById('name-modal').classList.remove('open')">Annulla</button>
-        <button class="btn-primary" type="button" onclick="confirmName()">Entra in arena</button>
+        <button class="btn-primary" type="button" id="name-ok-btn" onclick="confirmName()">Entra in arena</button>
       </div>
     </div>
   </div>
