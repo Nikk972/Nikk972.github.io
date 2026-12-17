@@ -987,9 +987,9 @@ let musicMode = "classic";
 const BLITZ_SECONDS = 60;
 
 const MODE_INFO = {
-  classic: { name: "Classica", desc: () => `${$("rounds-setting").value} domande, difficoltà crescente` },
-  survival: { name: "Survival", desc: () => "3 vite: vai avanti finché resisti" },
-  blitz: { name: "Blitz", desc: () => `${BLITZ_SECONDS} secondi: più risposte giuste che puoi` },
+  classic: { name: "Classica", desc: () => `${$("rounds-setting").value} domande, sempre più difficili` },
+  survival: { name: "Survival", desc: () => "3 vite, fino all'ultima" },
+  blitz: { name: "Blitz", desc: () => `${BLITZ_SECONDS} secondi a tutta velocità` },
 };
 const modeKey = (music, mode) => `${music ? "music" : "single"}_${mode}`;
 const modeLabel = (key) => {
@@ -1192,6 +1192,56 @@ function setResultMark(text, kind) {
   el.className = `result-trophy ${kind}`;
 }
 
+// ---------- CLASSIFICA ONLINE (Firebase Realtime Database, via REST) ----------
+const ONLINE_URL = (typeof ONLINE_CONFIG !== "undefined" && ONLINE_CONFIG.databaseURL || "").trim().replace(/\/+$/, "");
+const onlineEnabled = () => /^https:\/\/[^/]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(ONLINE_URL);
+function playerId() {
+  if (!saveData.playerId) {
+    saveData.playerId = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    persist();
+  }
+  return saveData.playerId;
+}
+const onlineCache = {};
+async function onlineTop(key, limit = 20) {
+  if (!onlineEnabled()) return null;
+  try {
+    const url = `${ONLINE_URL}/scores/${key}.json?orderBy=${encodeURIComponent('"score"')}&limitToLast=${limit}`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const data = (await res.json()) || {};
+    const list = Object.entries(data).map(([id, e]) => ({ id, name: String(e.name || "?").slice(0, 20), score: +e.score || 0, date: e.ts || 0 }))
+      .sort((a, b) => b.score - a.score || a.date - b.date);
+    onlineCache[key] = list;
+    return list;
+  } catch (e) { return null; }
+}
+// Salva solo se migliora il record di questo dispositivo in quella modalità
+async function onlineSubmit(key, name, score) {
+  if (!onlineEnabled() || score <= 0) return null;
+  const id = playerId();
+  try {
+    const cur = await fetch(`${ONLINE_URL}/scores/${key}/${id}.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null));
+    if (cur && cur.score >= score && cur.name === name) return { kept: true };
+    const best = cur && cur.score > score ? cur.score : score;
+    const res = await fetch(`${ONLINE_URL}/scores/${key}/${id}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, score: best, ts: { ".sv": "timestamp" } }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    const list = await onlineTop(key, 100);
+    const pos = list ? list.findIndex((e) => e.id === id) + 1 : 0;
+    return { saved: true, pos: pos > 0 ? pos : null };
+  } catch (e) { return null; }
+}
+function onlineListHtml(list, highlightId) {
+  if (!list) return `<p class="lb-empty">Classifica online non raggiungibile in questo momento.</p>`;
+  if (!list.length) return `<p class="lb-empty">Ancora nessun punteggio online: fai tu il primo!</p>`;
+  return `<ol class="lb-list">${list.slice(0, 20).map((e, i) => `
+    <li class="${e.id === highlightId ? "me" : ""}"><span class="rank rank-${i + 1}">${i + 1}</span><span class="lb-name">${esc(e.name)}</span><span class="lb-score">${e.score}</span></li>`).join("")}</ol>`;
+}
+
 // ---------- CLASSIFICHE LOCALI ----------
 function addToLeaderboard(key, name, score) {
   const list = saveData.leaderboard[key] || [];
@@ -1246,6 +1296,21 @@ function finishSingle() {
   showScreen("result-screen");
   animateNumber($("final-score"), 0, s.score, 1400);
   if (won) { SFX.win(); setTimeout(() => confettiRain(3000), 300); } else SFX.lose();
+  if (onlineEnabled() && s.score > 0) {
+    const box = document.createElement("div");
+    box.className = "setup-group stagger-item lb-box";
+    box.style.setProperty("--i", 2);
+    box.innerHTML = `<span class="setting-label">Classifica online · ${esc(modeLabel(key))}</span><p class="lb-empty">Invio del punteggio...</p>`;
+    $("result-details").appendChild(box);
+    onlineSubmit(key, s.player, s.score).then(async (r) => {
+      const list = await onlineTop(key, 20);
+      const note = !r ? "Non sono riuscito a inviare il punteggio: riprova più tardi."
+        : r.kept ? "Il tuo record online in questa modalità è già più alto."
+        : r.pos ? `Sei #${r.pos} nella classifica online!` : "Punteggio inviato.";
+      box.innerHTML = `<span class="setting-label">Classifica online · ${esc(modeLabel(key))}</span><p class="lb-note">${esc(note)}</p>${onlineListHtml(list, playerId())}`;
+      if (r && r.pos && r.pos <= 3) confettiRain(1500);
+    });
+  }
 }
 
 function leaderboardHtml(key, max = 10, highlight = null) {
@@ -1716,7 +1781,7 @@ async function selectJeopardyCell(cIdx, rIdx) {
 }
 
 function endJeopardyEarly() {
-  armConfirm($("jeo-end-btn"), "Sicuro? Tocca ancora", finishJeopardy);
+  armConfirm($("jeo-end-btn"), "Confermi?", finishJeopardy);
 }
 
 function finishJeopardy() {
@@ -1785,6 +1850,23 @@ function importProgress() {
 }
 
 let statsTab = "single_classic";
+let statsScope = "local";
+async function renderStatsBoard() {
+  const holder = $("lb-holder");
+  if (!holder) return;
+  if (statsScope === "local") {
+    holder.innerHTML = leaderboardHtml(statsTab, 10) || `<p class="lb-empty">Ancora nessun punteggio in questa modalità.</p>`;
+    return;
+  }
+  if (!onlineEnabled()) {
+    holder.innerHTML = `<p class="lb-empty">Classifica online non ancora attiva: va collegato il database (istruzioni nel README).</p>`;
+    return;
+  }
+  const want = statsTab;
+  holder.innerHTML = onlineCache[want] ? onlineListHtml(onlineCache[want], playerId()) : `<p class="lb-empty">Carico la classifica online...</p>`;
+  const list = await onlineTop(want, 20);
+  if (statsScope === "online" && statsTab === want && $("lb-holder")) $("lb-holder").innerHTML = onlineListHtml(list, playerId());
+}
 function openStatsModal() {
   updateNavIndicator(1);
   const hof = Object.entries(saveData.hallOfFame).sort((a, b) => b[1] - a[1]);
@@ -1802,8 +1884,12 @@ function openStatsModal() {
       <button type="button" class="chip-btn" onclick="openNameModal(true)">Cambia nome</button>
     </div>
     <span class="setting-label">Classifiche</span>
+    <div class="lb-scope">
+      <button type="button" class="chip-btn ${statsScope === "local" ? "on" : ""}" data-scope="local">Locale</button>
+      <button type="button" class="chip-btn ${statsScope === "online" ? "on" : ""}" data-scope="online">Online</button>
+    </div>
     <div class="lb-tabs">${keys.map((k) => `<button type="button" class="chip-btn ${k === statsTab ? "on" : ""}" data-k="${k}">${esc(modeLabel(k))}</button>`).join("")}</div>
-    <div id="lb-holder">${leaderboardHtml(statsTab, 10) || `<p class="lb-empty">Ancora nessun punteggio in questa modalità.</p>`}</div>
+    <div id="lb-holder"></div>
     <span class="setting-label" style="display:block;margin-top:12px">Vittorie</span>
     <ul class="stats-list">${hofHtml}</ul>
     <details class="cycles-box"><summary>Cicli anti-ripetizione</summary>
@@ -1812,9 +1898,16 @@ function openStatsModal() {
   document.querySelectorAll(".lb-tabs .chip-btn").forEach((b) => b.addEventListener("click", () => {
     statsTab = b.dataset.k;
     document.querySelectorAll(".lb-tabs .chip-btn").forEach((x) => x.classList.toggle("on", x === b));
-    $("lb-holder").innerHTML = leaderboardHtml(statsTab, 10) || `<p class="lb-empty">Ancora nessun punteggio in questa modalità.</p>`;
+    renderStatsBoard();
     SFX.click();
   }));
+  document.querySelectorAll(".lb-scope .chip-btn").forEach((b) => b.addEventListener("click", () => {
+    statsScope = b.dataset.scope;
+    document.querySelectorAll(".lb-scope .chip-btn").forEach((x) => x.classList.toggle("on", x === b));
+    renderStatsBoard();
+    SFX.click();
+  }));
+  renderStatsBoard();
   $("stats-modal").classList.add("open");
 }
 
@@ -1849,7 +1942,7 @@ function confirmName() {
 }
 
 function resetHistory() {
-  armConfirm($("reset-history-btn"), "Tocca ancora per azzerare", () => {
+  armConfirm($("reset-history-btn"), "Confermi?", () => {
     saveData.usedIds = [];
     saveData.cycles = {};
     saveData.recent = [];
@@ -1872,6 +1965,9 @@ window.addEventListener("DOMContentLoaded", () => {
   persist();
   initCustomSelects();
   initVolumeControls();
+  const totalQ = [...QUIZ_DATA, ...MUSIC].reduce((a, c) => a + c.questions.length, 0);
+  const sub = $("hero-subtitle");
+  if (sub) sub.textContent = `${totalQ.toLocaleString("it-IT")} domande rimescolate a ogni partita. Classica, Survival e Blitz, combo e power-up.`;
   updateNavIndicator(0);
   $("name-input").addEventListener("keydown", (e) => { if (e.key === "Enter") confirmName(); });
   if (!saveData.playerName) openNameModal(false);
