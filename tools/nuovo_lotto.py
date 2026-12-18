@@ -28,6 +28,10 @@ def lit(v):
     return "null" if v is None else "'" + str(v).replace("'", "''") + "'"
 
 
+def jsonlit(v):
+    return "null" if v is None else lit(json.dumps(v, ensure_ascii=False)) + "::jsonb"
+
+
 def main():
     num = sys.argv[1] if len(sys.argv) > 1 else sys.exit("uso: python tools/nuovo_lotto.py 001")
     src = runpy.run_path(os.path.join(ROOT, "domande_nuove", "sorgenti", f"lotto_{num}.py"))["L"]
@@ -43,8 +47,13 @@ def main():
                 used[m.group(1)] = max(used.get(m.group(1), 0), int(m.group(2)))
     rng = random.Random(int(num))          # stesso lotto = stesso risultato
     rows = []
-    for code, diff, q, right, wrong, expl in src:
+    for item in src:
+        code, diff, q, right, wrong, expl = item[:6]
+        audio = item[6] if len(item) > 6 else None      # solo Music Challenge: [artista, brano]
         section, cat = CATS[code]
+        points = None
+        if diff == 4:                                   # 4 = molto difficile: livello 3 e casella da 500 nel Jeopardy
+            diff, points = 3, 500
         used[code] = used.get(code, 0) + 1
         if wrong is None:
             options, correct = ["Vero", "Falso"], 0 if right == "Vero" else 1
@@ -53,7 +62,8 @@ def main():
             rng.shuffle(options)
             correct = options.index(right)
         rows.append({"id": f"{code}-{used[code]:05d}", "section": section, "category": cat, "difficulty": diff,
-                     "q": q, "options": options, "correct": correct, "explanation": expl})
+                     "q": q, "options": options, "correct": correct, "explanation": expl,
+                     **({"points": points} if points else {}), **({"audio": audio} if audio else {})})
     out_json = os.path.join(ROOT, "domande_nuove", f"lotto-{num}.json")
     json.dump(rows, open(out_json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     # controllo contro tutto l'archivio
@@ -73,14 +83,14 @@ def main():
     with open(out_sql, "w", encoding="utf-8") as f:
         f.write(f"-- NEXUS ARENA · lotto {num}: {len(rows)} domande nuove (con spiegazione)\n")
         f.write("-- Supabase > SQL Editor > New query > incolla > Run. Si può rilanciare: non crea doppioni.\n\n")
-        f.write("insert into public.questions (id, section, category, difficulty, question, options, correct, explanation, source) values\n")
-        f.write(",\n".join("(" + ", ".join([lit(r["id"]), lit(r["section"]), lit(r["category"]), str(r["difficulty"]), lit(r["q"]),
+        f.write("insert into public.questions (id, section, category, difficulty, points, question, options, correct, explanation, audio, source) values\n")
+        f.write(",\n".join("(" + ", ".join([lit(r["id"]), lit(r["section"]), lit(r["category"]), str(r["difficulty"]), str(r.get("points") or "null"), lit(r["q"]),
                                              "array[" + ", ".join(lit(o) for o in r["options"]) + "]::text[]", str(r["correct"]),
-                                             lit(r["explanation"]), lit(f"lotto-{num}")]) + ")" for r in rows))
+                                             lit(r["explanation"]), jsonlit(r.get("audio")), lit(f"lotto-{num}")]) + ")" for r in rows))
         # se una domanda del lotto è stata corretta, rilanciare lo script aggiorna il testo (stesso id)
         f.write("\non conflict (id) do update set section = excluded.section, category = excluded.category,\n"
-                "  difficulty = excluded.difficulty, question = excluded.question, options = excluded.options,\n"
-                "  correct = excluded.correct, explanation = excluded.explanation, updated_at = now();\n\n")
+                "  difficulty = excluded.difficulty, points = excluded.points, question = excluded.question, options = excluded.options,\n"
+                "  correct = excluded.correct, explanation = excluded.explanation, audio = excluded.audio, updated_at = now();\n\n")
         f.write(f"select category, count(*) as domande from public.questions where source = 'lotto-{num}' group by category order by category;\n")
     by = {}
     for r in rows:

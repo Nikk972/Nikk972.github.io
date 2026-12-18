@@ -86,7 +86,7 @@ const Bank = {
   toGame(row) {
     const options = row.options.slice();
     const q = {
-      id: row.id, difficulty: row.difficulty, diff: row.points || this.points(row.difficulty, row.id),
+      id: row.id, difficulty: row.difficulty, diff: row.points || this.points(row.difficulty, row.id), fixed: row.points || 0,
       q: row.q, options, category: row.category, section: row.section,
     };
     if (options.length === 2) q.answer = row.correct;
@@ -165,13 +165,14 @@ const Bank = {
     return list.length ? buildRun(this.group(list, section), "blitz", 0, { fresh: true }) : [];
   },
 
-  // tabellone Jeopardy: per ogni argomento 2 facili, 1 media, 2 difficili
+  // tabellone Jeopardy: per ogni argomento 2 facili, 1 media, 2 difficili.
+  // Delle difficili se ne chiedono di più: 500 e 400 vanno alle più toste (quelle segnate 500, poi 400)
   async jeopardy(categories) {
     const plan = [];
     categories.forEach((c) => {
       plan.push({ section: "quiz", categories: [c.category], difficulty: [1], n: 2 });
       plan.push({ section: "quiz", categories: [c.category], difficulty: [2], n: 1 });
-      plan.push({ section: "quiz", categories: [c.category], difficulty: [3], n: 2 });
+      plan.push({ section: "quiz", categories: [c.category], difficulty: [3], n: 8 });
     });
     let list = await this.fetch(plan);
     // colonne incomplete (argomento con poche domande di un livello): si completa con gli altri livelli
@@ -184,10 +185,17 @@ const Bank = {
     categories.forEach((c) => {
       const mine = list.filter((q) => q.category === c.category);
       const by = (d) => mine.filter((q) => q.difficulty === d);
+      const hardness = (q) => (q.fixed === 500 ? 2 : q.fixed === 400 ? 1 : 0);
+      const hard = by(3).sort((a, b) => hardness(b) - hardness(a));
       const want = [[1, 100], [1, 200], [2, 300], [3, 400], [3, 500]];
       const used = new Set();
+      // prima la casella da 500 (la più difficile), poi la 400
+      const pick500 = hard[0];
+      if (pick500) used.add(pick500.id);
       cols[c.category] = want.map(([d, val]) => {
-        const q = by(d).find((x) => !used.has(x.id)) || mine.find((x) => !used.has(x.id));
+        if (val === 500 && pick500) return withMeta({ ...pick500, diff: val }, c);
+        const q = (d === 3 ? hard : by(d)).find((x) => !used.has(x.id)) || mine.find((x) => !used.has(x.id) && x.difficulty >= d)
+          || mine.find((x) => !used.has(x.id));
         if (!q) return null;
         used.add(q.id);
         return withMeta({ ...q, diff: val }, c);

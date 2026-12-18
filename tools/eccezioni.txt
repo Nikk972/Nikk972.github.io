@@ -31,3 +31,7 @@ A01 mit33 mit-00017   # dea della saggezza e della caccia
 A01 mit44 mit-00027   # dio con testa di sciacallo e di ibis
 A01 vid-00011 vid-00026   # chi sviluppa Overwatch e Fortnite
 A02 ita32 spo-00024   # Firenze e Mugello: fatti diversi
+A01 ita42 mus-00064   # Scala e Fenice: teatri diversi
+A01 sci44 sci-00042   # corrente e resistenza: unità diverse
+A01 pop-00011 pop-00039   # Siri e Alexa: assistenti diversi
+A01 und11 und-00010   # due album diversi dei Colle der Fomento
