@@ -34,7 +34,8 @@ def main():
     # numeri degli id: si riparte dal più alto già usato nei lotti precedenti
     used = {}
     for f in glob.glob(os.path.join(ROOT, "domande_nuove", "lotto-*.json")):
-        if f.endswith(f"lotto-{num}.json"):
+        n = re.search(r"lotto-(\d+)\.json$", f)
+        if not n or int(n.group(1)) >= int(num):    # solo i lotti precedenti: gli id di un lotto non cambiano mai
             continue
         for q in json.load(open(f, encoding="utf-8")):
             m = re.match(r"^([a-z]+)-(\d+)$", q["id"])
@@ -76,7 +77,10 @@ def main():
         f.write(",\n".join("(" + ", ".join([lit(r["id"]), lit(r["section"]), lit(r["category"]), str(r["difficulty"]), lit(r["q"]),
                                              "array[" + ", ".join(lit(o) for o in r["options"]) + "]::text[]", str(r["correct"]),
                                              lit(r["explanation"]), lit(f"lotto-{num}")]) + ")" for r in rows))
-        f.write("\non conflict do nothing;\n\n")
+        # se una domanda del lotto è stata corretta, rilanciare lo script aggiorna il testo (stesso id)
+        f.write("\non conflict (id) do update set section = excluded.section, category = excluded.category,\n"
+                "  difficulty = excluded.difficulty, question = excluded.question, options = excluded.options,\n"
+                "  correct = excluded.correct, explanation = excluded.explanation, updated_at = now();\n\n")
         f.write(f"select category, count(*) as domande from public.questions where source = 'lotto-{num}' group by category order by category;\n")
     by = {}
     for r in rows:

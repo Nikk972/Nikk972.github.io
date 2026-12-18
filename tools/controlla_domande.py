@@ -306,10 +306,11 @@ def check_records(recs, rep: Report, soglia: float):
                 rep.add("A", "A07", r, "«tutte/nessuna delle precedenti» non funziona con le risposte mescolate")
 
     # --- doppioni esatti e quasi-doppioni (indice invertito: veloce anche con 10.000 domande)
+    # quiz e musica insieme: lo stesso fatto non deve comparire in due sezioni
     by_section = defaultdict(list)
     for r in recs:
         if isinstance(r["question"], str):
-            by_section[r["section"]].append(r)
+            by_section["tutte"].append(r)
     for section, rs in by_section.items():
         exact = defaultdict(list)
         for r in rs:

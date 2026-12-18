@@ -1,0 +1,4202 @@
+[
+ {
+  "id": "sto-00017",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "Quale fiume attraversa Londra?",
+  "options": [
+   "Senna",
+   "Reno",
+   "Danubio",
+   "Tamigi"
+  ],
+  "correct": 3,
+  "explanation": "La Senna attraversa invece Parigi."
+ },
+ {
+  "id": "sto-00018",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 1,
+  "q": "In quale Paese si trova il Taj Mahal?",
+  "options": [
+   "Bangladesh",
+   "Pakistan",
+   "India",
+   "Nepal"
+  ],
+  "correct": 2,
+  "explanation": "Fu costruito come mausoleo per la moglie dell'imperatore Shah Jahan."
+ },
+ {
+  "id": "sto-00019",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "Chi fu il primo imperatore della Cina unificata?",
+  "options": [
+   "Kublai Khan",
+   "Qin Shi Huang",
+   "Sun Yat-sen",
+   "Gengis Khan"
+  ],
+  "correct": 1,
+  "explanation": "Nella sua tomba fu sepolto l'Esercito di terracotta."
+ },
+ {
+  "id": "sto-00020",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "In che anno terminò la Prima guerra mondiale?",
+  "options": [
+   "1915",
+   "1920",
+   "1919",
+   "1918"
+  ],
+  "correct": 3,
+  "explanation": "L'armistizio fu firmato l'11 novembre 1918."
+ },
+ {
+  "id": "sto-00021",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "Quale civiltà costruì Chichén Itzá?",
+  "options": [
+   "Maya",
+   "Inca",
+   "Aztechi",
+   "Olmechi"
+  ],
+  "correct": 0,
+  "explanation": "Si trova nella penisola dello Yucatán, in Messico."
+ },
+ {
+  "id": "sto-00022",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 1,
+  "q": "Qual è la capitale dell'Egitto?",
+  "options": [
+   "Il Cairo",
+   "Alessandria",
+   "Giza",
+   "Luxor"
+  ],
+  "correct": 0,
+  "explanation": "È la città più popolosa del mondo arabo."
+ },
+ {
+  "id": "sto-00023",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "Quale presidente guidò gli Stati Uniti durante la guerra civile americana?",
+  "options": [
+   "George Washington",
+   "Ulysses S. Grant",
+   "Abraham Lincoln",
+   "Thomas Jefferson"
+  ],
+  "correct": 2,
+  "explanation": "Fu assassinato nel 1865, pochi giorni dopo la fine della guerra."
+ },
+ {
+  "id": "sto-00024",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "In quale città fu assassinato John F. Kennedy?",
+  "options": [
+   "Dallas",
+   "Chicago",
+   "Houston",
+   "Washington"
+  ],
+  "correct": 0,
+  "explanation": "Accadde il 22 novembre 1963."
+ },
+ {
+  "id": "sto-00025",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "Qual è l'isola più grande del mondo?",
+  "options": [
+   "Borneo",
+   "Groenlandia",
+   "Nuova Guinea",
+   "Madagascar"
+  ],
+  "correct": 1,
+  "explanation": "L'Australia, più grande, è considerata un continente."
+ },
+ {
+  "id": "sto-00026",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 1,
+  "q": "Qual è la capitale dell'Argentina?",
+  "options": [
+   "Córdoba",
+   "Montevideo",
+   "Buenos Aires",
+   "Santiago"
+  ],
+  "correct": 2,
+  "explanation": "Il nome significa «buoni venti»."
+ },
+ {
+  "id": "sto-00027",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 1,
+  "q": "Qual è la montagna più alta del mondo?",
+  "options": [
+   "Kangchenjunga",
+   "K2",
+   "Aconcagua",
+   "Everest"
+  ],
+  "correct": 3,
+  "explanation": "Supera gli 8.840 metri, al confine tra Nepal e Cina."
+ },
+ {
+  "id": "sto-00028",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "Quale canale collega il Mediterraneo al Mar Rosso?",
+  "options": [
+   "Canale di Corinto",
+   "Canale di Kiel",
+   "Canale di Suez",
+   "Canale di Panama"
+  ],
+  "correct": 2,
+  "explanation": "Fu inaugurato nel 1869."
+ },
+ {
+  "id": "sto-00029",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "In quale Paese dell'America centrale si trova il canale tra Atlantico e Pacifico?",
+  "options": [
+   "Panama",
+   "Nicaragua",
+   "Honduras",
+   "Costa Rica"
+  ],
+  "correct": 0,
+  "explanation": "Il canale fu aperto nel 1914."
+ },
+ {
+  "id": "sto-00030",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 3,
+  "q": "In che anno avvenne la Rivoluzione d'ottobre in Russia?",
+  "options": [
+   "1917",
+   "1905",
+   "1914",
+   "1921"
+  ],
+  "correct": 0,
+  "explanation": "Secondo il nostro calendario si svolse in realtà a novembre."
+ },
+ {
+  "id": "sto-00031",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 3,
+  "q": "Chi fu il primo cancelliere della Germania unificata nel 1871?",
+  "options": [
+   "Friedrich Ebert",
+   "Otto von Bismarck",
+   "Guglielmo I",
+   "Konrad Adenauer"
+  ],
+  "correct": 1,
+  "explanation": "Era soprannominato «il cancelliere di ferro»."
+ },
+ {
+  "id": "sto-00032",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 3,
+  "q": "Qual è la capitale del Vietnam?",
+  "options": [
+   "Hanoi",
+   "Ho Chi Minh",
+   "Hue",
+   "Da Nang"
+  ],
+  "correct": 0,
+  "explanation": "Ho Chi Minh, l'ex Saigon, è la città più popolosa."
+ },
+ {
+  "id": "sto-00033",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 2,
+  "q": "Quale regina regnò sul Regno Unito per oltre 70 anni, fino al 2022?",
+  "options": [
+   "Elisabetta II",
+   "Anna",
+   "Maria II",
+   "Vittoria"
+  ],
+  "correct": 0,
+  "explanation": "Il suo è stato il regno più lungo della storia britannica."
+ },
+ {
+  "id": "sto-00034",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 3,
+  "q": "In che anno fu firmato il Trattato di Versailles?",
+  "options": [
+   "1919",
+   "1918",
+   "1920",
+   "1925"
+  ],
+  "correct": 0,
+  "explanation": "Stabilì le condizioni di pace imposte alla Germania."
+ },
+ {
+  "id": "sto-00035",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 3,
+  "q": "Quale deserto si estende tra Cina e Mongolia?",
+  "options": [
+   "Gobi",
+   "Karakum",
+   "Taklamakan",
+   "Thar"
+  ],
+  "correct": 0,
+  "explanation": "È uno dei deserti freddi più vasti del mondo."
+ },
+ {
+  "id": "sto-00036",
+  "section": "quiz",
+  "category": "Storia & Geografia",
+  "difficulty": 1,
+  "q": "Quale oceano si trova tra l'Africa e l'Australia?",
+  "options": [
+   "Oceano Pacifico",
+   "Oceano Indiano",
+   "Oceano Atlantico",
+   "Mar Glaciale Artico"
+  ],
+  "correct": 1,
+  "explanation": "È il terzo oceano del mondo per estensione."
+ },
+ {
+  "id": "sci-00017",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Quale gas fa volare i palloncini delle feste?",
+  "options": [
+   "Azoto",
+   "Elio",
+   "Argon",
+   "Neon"
+  ],
+  "correct": 1,
+  "explanation": "È più leggero dell'aria e, a differenza dell'idrogeno, non brucia."
+ },
+ {
+  "id": "sci-00018",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Qual è la formula chimica del sale da cucina?",
+  "options": [
+   "NaCl",
+   "CaCO₃",
+   "KCl",
+   "NaOH"
+  ],
+  "correct": 0,
+  "explanation": "Il sale da cucina è cloruro di sodio."
+ },
+ {
+  "id": "sci-00019",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "In quale parte della cellula si trova il DNA?",
+  "options": [
+   "Nel nucleo",
+   "Nella membrana",
+   "Nei ribosomi",
+   "Nel citoplasma"
+  ],
+  "correct": 0,
+  "explanation": "Un po' di DNA si trova anche nei mitocondri."
+ },
+ {
+  "id": "sci-00020",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 3,
+  "q": "Quale pianeta impiega circa 165 anni a girare attorno al Sole?",
+  "options": [
+   "Urano",
+   "Nettuno",
+   "Plutone",
+   "Saturno"
+  ],
+  "correct": 1,
+  "explanation": "È il pianeta più lontano dal Sole."
+ },
+ {
+  "id": "sci-00021",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Che cosa misura il barometro?",
+  "options": [
+   "La pressione atmosferica",
+   "L'umidità dell'aria",
+   "La velocità del vento",
+   "La temperatura"
+  ],
+  "correct": 0,
+  "explanation": "Lo inventò Evangelista Torricelli nel 1643."
+ },
+ {
+  "id": "sci-00022",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Chi ottenne nel 1876 il brevetto del telefono?",
+  "options": [
+   "Thomas Edison",
+   "Guglielmo Marconi",
+   "Antonio Meucci",
+   "Alexander Graham Bell"
+  ],
+  "correct": 3,
+  "explanation": "L'italiano Antonio Meucci aveva sviluppato prima un apparecchio simile."
+ },
+ {
+  "id": "sci-00023",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Quale vitamina si ricava dal beta-carotene delle carote?",
+  "options": [
+   "Vitamina K",
+   "Vitamina A",
+   "Vitamina D",
+   "Vitamina C"
+  ],
+  "correct": 1,
+  "explanation": "È importante per la vista e per la pelle."
+ },
+ {
+  "id": "sci-00024",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Quale gruppo sanguigno è il donatore universale di globuli rossi?",
+  "options": [
+   "AB positivo",
+   "B negativo",
+   "A positivo",
+   "0 negativo"
+  ],
+  "correct": 3,
+  "explanation": "L'AB positivo è invece il ricevente universale."
+ },
+ {
+  "id": "sci-00025",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 3,
+  "q": "Quanto dura un giorno su Marte?",
+  "options": [
+   "Circa 10 ore",
+   "Circa 24 ore e mezza",
+   "Circa un mese",
+   "Circa 3 giorni"
+  ],
+  "correct": 1,
+  "explanation": "Il giorno marziano, chiamato sol, dura 24 ore e 37 minuti."
+ },
+ {
+  "id": "sci-00026",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Che cosa misura un anno luce?",
+  "options": [
+   "Un periodo di tempo",
+   "Una luminosità",
+   "Una velocità",
+   "Una distanza"
+  ],
+  "correct": 3,
+  "explanation": "È lo spazio che la luce percorre in un anno: circa 9.460 miliardi di km."
+ },
+ {
+  "id": "sci-00027",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 1,
+  "q": "Con quale organo respiriamo?",
+  "options": [
+   "Reni",
+   "Stomaco",
+   "Polmoni",
+   "Fegato"
+  ],
+  "correct": 2,
+  "explanation": "Negli alveoli l'ossigeno passa dall'aria al sangue."
+ },
+ {
+  "id": "sci-00028",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 1,
+  "q": "Che cosa serve per vedere un arcobaleno?",
+  "options": [
+   "Vento e polvere nell'aria",
+   "Riflessi della luna sul mare",
+   "Fulmini e nuvole cariche",
+   "Luce del sole e gocce di pioggia"
+  ],
+  "correct": 3,
+  "explanation": "Le gocce scompongono la luce bianca nei suoi colori."
+ },
+ {
+  "id": "sci-00029",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 3,
+  "q": "Quale elemento ha il simbolo chimico Ag?",
+  "options": [
+   "Argon",
+   "Alluminio",
+   "Oro",
+   "Argento"
+  ],
+  "correct": 3,
+  "explanation": "Viene dal latino argentum."
+ },
+ {
+  "id": "sci-00030",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Quale forza tiene i pianeti in orbita attorno al Sole?",
+  "options": [
+   "Forza centrifuga",
+   "Attrito",
+   "Gravità",
+   "Magnetismo"
+  ],
+  "correct": 2,
+  "explanation": "La gravità dipende dalla massa e dalla distanza dei corpi."
+ },
+ {
+  "id": "sci-00031",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 3,
+  "q": "Chi scoprì la radioattività naturale, nel 1896?",
+  "options": [
+   "Marie Curie",
+   "Ernest Rutherford",
+   "Wilhelm Röntgen",
+   "Henri Becquerel"
+  ],
+  "correct": 3,
+  "explanation": "Condivise il Nobel del 1903 con Pierre e Marie Curie."
+ },
+ {
+  "id": "sci-00032",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Quale gas costituisce circa il 21% dell'aria?",
+  "options": [
+   "Azoto",
+   "Argon",
+   "Anidride carbonica",
+   "Ossigeno"
+  ],
+  "correct": 3,
+  "explanation": "L'azoto ne è circa il 78%."
+ },
+ {
+  "id": "sci-00033",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 3,
+  "q": "Quale linguaggio fu creato nel 1995 per rendere interattive le pagine web?",
+  "options": [
+   "C++",
+   "JavaScript",
+   "Java",
+   "Python"
+  ],
+  "correct": 1,
+  "explanation": "Nonostante il nome, non ha niente a che fare con Java."
+ },
+ {
+  "id": "sci-00034",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire la sigla RAM?",
+  "options": [
+   "Remote Application Mode",
+   "Random Access Memory",
+   "Rapid Array Memory",
+   "Read Access Module"
+  ],
+  "correct": 1,
+  "explanation": "È la memoria di lavoro, che si svuota quando spegni il computer."
+ },
+ {
+  "id": "sci-00035",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 2,
+  "q": "Quale fu il primo animale mandato in orbita attorno alla Terra?",
+  "options": [
+   "La gatta Félicette",
+   "La scimmia Albert",
+   "Lo scimpanzé Ham",
+   "La cagnetta Laika"
+  ],
+  "correct": 3,
+  "explanation": "Volò nel 1957 a bordo dello Sputnik 2."
+ },
+ {
+  "id": "sci-00036",
+  "section": "quiz",
+  "category": "Scienza & Tech",
+  "difficulty": 3,
+  "q": "A quanti gradi Fahrenheit bolle l'acqua al livello del mare?",
+  "options": [
+   "232",
+   "180",
+   "212",
+   "100"
+  ],
+  "correct": 2,
+  "explanation": "Gli 0 °C corrispondono a 32 gradi Fahrenheit."
+ },
+ {
+  "id": "cin-00017",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "Come si chiama il dinosauro giocattolo di Toy Story?",
+  "options": [
+   "Slinky",
+   "Bullseye",
+   "Hamm",
+   "Rex"
+  ],
+  "correct": 3,
+  "explanation": "Hamm è il salvadanaio a forma di maialino."
+ },
+ {
+  "id": "cin-00018",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "Quale attrice interpreta Katniss in Hunger Games?",
+  "options": [
+   "Jennifer Lawrence",
+   "Kristen Stewart",
+   "Emma Stone",
+   "Shailene Woodley"
+  ],
+  "correct": 0,
+  "explanation": "Nella saga Katniss viene dal Distretto 12."
+ },
+ {
+  "id": "cin-00019",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "In quale serie animata la famiglia di Peter vive a Quahog?",
+  "options": [
+   "South Park",
+   "I Simpson",
+   "American Dad!",
+   "I Griffin"
+  ],
+  "correct": 3,
+  "explanation": "La serie è stata creata da Seth MacFarlane."
+ },
+ {
+  "id": "cin-00020",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "Come si chiama lo zio malvagio di Simba?",
+  "options": [
+   "Zazu",
+   "Rafiki",
+   "Mufasa",
+   "Scar"
+  ],
+  "correct": 3,
+  "explanation": "È il fratello di Mufasa."
+ },
+ {
+  "id": "cin-00021",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 1,
+  "q": "In quale casa di Hogwarts viene smistato Harry Potter?",
+  "options": [
+   "Corvonero",
+   "Grifondoro",
+   "Tassorosso",
+   "Serpeverde"
+  ],
+  "correct": 1,
+  "explanation": "Il Cappello Parlante aveva pensato anche a Serpeverde."
+ },
+ {
+  "id": "cin-00022",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "Quale film del 1994 racconta l'amicizia di due detenuti nel carcere di Shawshank?",
+  "options": [
+   "Papillon",
+   "Il miglio verde",
+   "Fuga da Alcatraz",
+   "Le ali della libertà"
+  ],
+  "correct": 3,
+  "explanation": "È tratto da un racconto di Stephen King."
+ },
+ {
+  "id": "cin-00023",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "Nel Signore degli Anelli, come si chiama la creatura ossessionata dall'Anello?",
+  "options": [
+   "Saruman",
+   "Sauron",
+   "Bilbo",
+   "Gollum"
+  ],
+  "correct": 3,
+  "explanation": "In origine era un hobbit chiamato Sméagol."
+ },
+ {
+  "id": "cin-00024",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "In The Office (USA), chi dirige la filiale di Scranton?",
+  "options": [
+   "Michael Scott",
+   "Andy Bernard",
+   "Jim Halpert",
+   "Dwight Schrute"
+  ],
+  "correct": 0,
+  "explanation": "È interpretato da Steve Carell."
+ },
+ {
+  "id": "cin-00025",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "In Friends, che lavoro fa Ross?",
+  "options": [
+   "Paleontologo",
+   "Avvocato",
+   "Chef",
+   "Attore"
+  ],
+  "correct": 0,
+  "explanation": "Joey è l'attore del gruppo, Monica la chef."
+ },
+ {
+  "id": "cin-00026",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 1,
+  "q": "Come si chiama il piccolo maestro Jedi verde?",
+  "options": [
+   "Yoda",
+   "Mace Windu",
+   "Qui-Gon Jinn",
+   "Obi-Wan Kenobi"
+  ],
+  "correct": 0,
+  "explanation": "Ha circa 900 anni quando muore."
+ },
+ {
+  "id": "cin-00027",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "Quale film Pixar racconta un topo che sogna di fare il cuoco a Parigi?",
+  "options": [
+   "Ratatouille",
+   "Stuart Little",
+   "Fievel sbarca in America",
+   "Giù per il tubo"
+  ],
+  "correct": 0,
+  "explanation": "Il topo protagonista si chiama Rémy."
+ },
+ {
+  "id": "cin-00028",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 1,
+  "q": "Quale principessa Disney si punge il dito con un fuso?",
+  "options": [
+   "Biancaneve",
+   "Belle",
+   "Cenerentola",
+   "Aurora"
+  ],
+  "correct": 3,
+  "explanation": "È la protagonista de La bella addormentata nel bosco (1959)."
+ },
+ {
+  "id": "cin-00029",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 3,
+  "q": "Chi ha diretto C'era una volta in America?",
+  "options": [
+   "Francis Ford Coppola",
+   "Martin Scorsese",
+   "Bernardo Bertolucci",
+   "Sergio Leone"
+  ],
+  "correct": 3,
+  "explanation": "Fu l'ultimo film di Leone, uscito nel 1984."
+ },
+ {
+  "id": "cin-00030",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 3,
+  "q": "Quale film di Fellini, ambientato nella Rimini degli anni Trenta, vinse l'Oscar come film straniero?",
+  "options": [
+   "Le notti di Cabiria",
+   "La strada",
+   "Amarcord",
+   "8½"
+  ],
+  "correct": 2,
+  "explanation": "Il titolo in romagnolo significa «mi ricordo»."
+ },
+ {
+  "id": "cin-00031",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "Chi interpreta Tyler Durden in Fight Club?",
+  "options": [
+   "Jared Leto",
+   "Matt Damon",
+   "Edward Norton",
+   "Brad Pitt"
+  ],
+  "correct": 3,
+  "explanation": "Edward Norton interpreta il narratore."
+ },
+ {
+  "id": "cin-00032",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "In che anno uscì il primo film di Star Wars?",
+  "options": [
+   "1975",
+   "1980",
+   "1983",
+   "1977"
+  ],
+  "correct": 3,
+  "explanation": "Più tardi fu ribattezzato Episodio IV - Una nuova speranza."
+ },
+ {
+  "id": "cin-00033",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "Nel Trono di Spade, qual è il motto della casa Stark?",
+  "options": [
+   "Noi non seminiamo",
+   "Fuoco e sangue",
+   "L'inverno sta arrivando",
+   "Ascolta il mio ruggito"
+  ],
+  "correct": 2,
+  "explanation": "«Fuoco e sangue» è il motto dei Targaryen."
+ },
+ {
+  "id": "cin-00034",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 2,
+  "q": "Chi interpreta il Joker ne Il cavaliere oscuro (2008)?",
+  "options": [
+   "Jack Nicholson",
+   "Jared Leto",
+   "Joaquin Phoenix",
+   "Heath Ledger"
+  ],
+  "correct": 3,
+  "explanation": "Vinse l'Oscar postumo come attore non protagonista."
+ },
+ {
+  "id": "cin-00035",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 1,
+  "q": "Che animale è Dumbo?",
+  "options": [
+   "Un elefante",
+   "Un cane",
+   "Un topo",
+   "Un orso"
+  ],
+  "correct": 0,
+  "explanation": "Vola grazie alle sue enormi orecchie."
+ },
+ {
+  "id": "cin-00036",
+  "section": "quiz",
+  "category": "Cinema & Serie TV",
+  "difficulty": 3,
+  "q": "Quale regista ha diretto Gomorra e Il racconto dei racconti?",
+  "options": [
+   "Paolo Sorrentino",
+   "Matteo Garrone",
+   "Nanni Moretti",
+   "Gabriele Muccino"
+  ],
+  "correct": 1,
+  "explanation": "Nel 2019 ha diretto anche Pinocchio, con Roberto Benigni."
+ },
+ {
+  "id": "vid-00017",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "In Minecraft, quale mostro ruba i blocchi e si teletrasporta?",
+  "options": [
+   "Zombie",
+   "Scheletro",
+   "Enderman",
+   "Creeper"
+  ],
+  "correct": 2,
+  "explanation": "Si arrabbia se lo guardi negli occhi e non sopporta l'acqua."
+ },
+ {
+  "id": "vid-00018",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "In Sonic, come si chiama la volpe con due code?",
+  "options": [
+   "Knuckles",
+   "Shadow",
+   "Tails",
+   "Amy"
+  ],
+  "correct": 2,
+  "explanation": "Usa le due code come un'elica per volare."
+ },
+ {
+  "id": "vid-00019",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 1,
+  "q": "Come si chiama il re dei Koopa, nemico di Mario?",
+  "options": [
+   "Wario",
+   "Kamek",
+   "Boo",
+   "Bowser"
+  ],
+  "correct": 3,
+  "explanation": "In Giappone è conosciuto anche come Koopa."
+ },
+ {
+  "id": "vid-00020",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "Chi è il cattivo ricorrente della serie The Legend of Zelda?",
+  "options": [
+   "Majora",
+   "Vaati",
+   "Zant",
+   "Ganondorf"
+  ],
+  "correct": 3,
+  "explanation": "Spesso si trasforma nella bestia chiamata Ganon."
+ },
+ {
+  "id": "vid-00021",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "Quale gioco di carte di Blizzard è ambientato nel mondo di Warcraft?",
+  "options": [
+   "Marvel Snap",
+   "Legends of Runeterra",
+   "Hearthstone",
+   "Gwent"
+  ],
+  "correct": 2,
+  "explanation": "È uscito nel 2014."
+ },
+ {
+  "id": "vid-00022",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "Come si chiama il protagonista di GTA: San Andreas?",
+  "options": [
+   "Trevor Philips",
+   "Niko Bellic",
+   "Tommy Vercetti",
+   "Carl Johnson"
+  ],
+  "correct": 3,
+  "explanation": "Tutti lo chiamano CJ."
+ },
+ {
+  "id": "vid-00023",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "Quale studio ha creato League of Legends?",
+  "options": [
+   "Riot Games",
+   "Blizzard",
+   "Valve",
+   "Epic Games"
+  ],
+  "correct": 0,
+  "explanation": "Riot ha creato anche lo sparatutto Valorant."
+ },
+ {
+  "id": "vid-00024",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 1,
+  "q": "Di che tipo è Charmander nei Pokémon?",
+  "options": [
+   "Roccia",
+   "Fuoco",
+   "Normale",
+   "Drago"
+  ],
+  "correct": 1,
+  "explanation": "Si evolve in Charmeleon e poi in Charizard."
+ },
+ {
+  "id": "vid-00025",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "Quale console Nintendo del 2006 aveva il telecomando che rileva i movimenti?",
+  "options": [
+   "GameCube",
+   "Wii",
+   "Wii U",
+   "Switch"
+  ],
+  "correct": 1,
+  "explanation": "Con Wii Sports conquistò anche chi non aveva mai giocato."
+ },
+ {
+  "id": "vid-00026",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "Quale azienda sviluppa Fortnite?",
+  "options": [
+   "Blizzard",
+   "Activision",
+   "Riot Games",
+   "Epic Games"
+  ],
+  "correct": 3,
+  "explanation": "Epic sviluppa anche l'Unreal Engine."
+ },
+ {
+  "id": "vid-00027",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "In Minecraft, qual è il materiale degli attrezzi migliori prima della netherite?",
+  "options": [
+   "Pietra",
+   "Ferro",
+   "Oro",
+   "Diamante"
+  ],
+  "correct": 3,
+  "explanation": "La netherite si ottiene potenziando proprio gli attrezzi di diamante."
+ },
+ {
+  "id": "vid-00028",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "In quale gioco Nintendo dei calamari umanoidi si sfidano a colpi di inchiostro?",
+  "options": [
+   "Kirby",
+   "ARMS",
+   "Splatoon",
+   "Pikmin"
+  ],
+  "correct": 2,
+  "explanation": "Gli Inkling possono trasformarsi in calamari."
+ },
+ {
+  "id": "vid-00029",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 3,
+  "q": "In Call of Duty, quale ricompensa mostra i nemici sulla minimappa?",
+  "options": [
+   "UAV",
+   "Elicottero d'assalto",
+   "EMP",
+   "Sentinella"
+  ],
+  "correct": 0,
+  "explanation": "È la ricompensa più classica delle serie di uccisioni."
+ },
+ {
+  "id": "vid-00030",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 1,
+  "q": "Come si chiama la principessa del regno di Hyrule?",
+  "options": [
+   "Rosalinda",
+   "Peach",
+   "Zelda",
+   "Daisy"
+  ],
+  "correct": 2,
+  "explanation": "Molti credono che Zelda sia il protagonista, che invece è Link."
+ },
+ {
+  "id": "vid-00031",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 1,
+  "q": "Quale personaggio Nintendo è un gorilla con la cravatta?",
+  "options": [
+   "King K. Rool",
+   "Diddy Kong",
+   "Funky Kong",
+   "Donkey Kong"
+  ],
+  "correct": 3,
+  "explanation": "Debuttò nel 1981 nel gioco arcade omonimo."
+ },
+ {
+  "id": "vid-00032",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 3,
+  "q": "In che anno uscì in Giappone il primo Super Mario Bros.?",
+  "options": [
+   "1990",
+   "1985",
+   "1988",
+   "1983"
+  ],
+  "correct": 1,
+  "explanation": "Uscì per il Nintendo Entertainment System il 13 settembre 1985."
+ },
+ {
+  "id": "vid-00033",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 3,
+  "q": "Quale gioco di id Software del 1993 rese popolari gli sparatutto in prima persona?",
+  "options": [
+   "Wolfenstein 3D",
+   "Quake",
+   "Doom",
+   "Duke Nukem 3D"
+  ],
+  "correct": 2,
+  "explanation": "Wolfenstein 3D, dello stesso studio, era uscito l'anno prima."
+ },
+ {
+  "id": "vid-00034",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 3,
+  "q": "Come si chiama il mondo di Elden Ring?",
+  "options": [
+   "Drangleic",
+   "Interregno",
+   "Lordran",
+   "Yharnam"
+  ],
+  "correct": 1,
+  "explanation": "Lordran e Drangleic sono i mondi di Dark Souls 1 e 2."
+ },
+ {
+  "id": "vid-00035",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "In quale gioco si controlla la vita di personaggi che parlano il simlish?",
+  "options": [
+   "Animal Crossing",
+   "SimCity",
+   "Second Life",
+   "The Sims"
+  ],
+  "correct": 3,
+  "explanation": "Il simlish è una lingua inventata e incomprensibile."
+ },
+ {
+  "id": "vid-00036",
+  "section": "quiz",
+  "category": "Videogiochi",
+  "difficulty": 2,
+  "q": "Quale serie di calcio di EA ha cambiato nome in EA Sports FC nel 2023?",
+  "options": [
+   "Rocket League",
+   "Football Manager",
+   "PES",
+   "FIFA"
+  ],
+  "correct": 3,
+  "explanation": "Konami ha invece la serie eFootball, l'ex PES."
+ },
+ {
+  "id": "spo-00017",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "Quale squadra di calcio è soprannominata «il Diavolo»?",
+  "options": [
+   "Torino",
+   "Inter",
+   "Genoa",
+   "Milan"
+  ],
+  "correct": 3,
+  "explanation": "Il soprannome richiama i colori rossoneri."
+ },
+ {
+  "id": "spo-00018",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 3,
+  "q": "Quale squadra è chiamata «la Beneamata»?",
+  "options": [
+   "Milan",
+   "Napoli",
+   "Inter",
+   "Juventus"
+  ],
+  "correct": 2,
+  "explanation": "È uno dei soprannomi storici dei nerazzurri."
+ },
+ {
+  "id": "spo-00019",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 1,
+  "q": "In quale città si trova lo stadio Diego Armando Maradona?",
+  "options": [
+   "Napoli",
+   "Bari",
+   "Palermo",
+   "Salerno"
+  ],
+  "correct": 0,
+  "explanation": "Fino al 2020 si chiamava stadio San Paolo."
+ },
+ {
+  "id": "spo-00020",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "Quanto dura un round nel pugilato professionistico?",
+  "options": [
+   "3 minuti",
+   "5 minuti",
+   "1 minuto",
+   "2 minuti"
+  ],
+  "correct": 0,
+  "explanation": "Tra un round e l'altro c'è un minuto di pausa."
+ },
+ {
+  "id": "spo-00021",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "In quale Paese è nato il judo?",
+  "options": [
+   "Corea del Sud",
+   "Brasile",
+   "Cina",
+   "Giappone"
+  ],
+  "correct": 3,
+  "explanation": "Lo fondò Jigoro Kano nel 1882."
+ },
+ {
+  "id": "spo-00022",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "Nella pallavolo, a quanti punti si vince un set normale?",
+  "options": [
+   "15",
+   "21",
+   "30",
+   "25"
+  ],
+  "correct": 3,
+  "explanation": "Il quinto set si gioca invece a 15."
+ },
+ {
+  "id": "spo-00023",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "Quale ciclista belga è soprannominato «il Cannibale»?",
+  "options": [
+   "Tom Boonen",
+   "Remco Evenepoel",
+   "Eddy Merckx",
+   "Wout van Aert"
+  ],
+  "correct": 2,
+  "explanation": "Ha vinto 5 Tour de France e 5 Giri d'Italia."
+ },
+ {
+  "id": "spo-00024",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "In quale regione si trova il circuito del Mugello?",
+  "options": [
+   "Marche",
+   "Emilia-Romagna",
+   "Lombardia",
+   "Toscana"
+  ],
+  "correct": 3,
+  "explanation": "Ospita il Gran Premio d'Italia della MotoGP."
+ },
+ {
+  "id": "spo-00025",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 1,
+  "q": "Quale scuderia di Formula 1 ha come simbolo il cavallino rampante?",
+  "options": [
+   "Williams",
+   "McLaren",
+   "Red Bull",
+   "Ferrari"
+  ],
+  "correct": 3,
+  "explanation": "È la scuderia più antica ancora presente in Formula 1."
+ },
+ {
+  "id": "spo-00026",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "Quanti giocatori per squadra sono sul ghiaccio nell'hockey?",
+  "options": [
+   "6",
+   "11",
+   "5",
+   "7"
+  ],
+  "correct": 0,
+  "explanation": "Cinque giocatori di movimento più il portiere."
+ },
+ {
+  "id": "spo-00027",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 3,
+  "q": "Chi segnò il gol decisivo nella finale dei Mondiali 2010?",
+  "options": [
+   "Andrés Iniesta",
+   "Fernando Torres",
+   "Xavi",
+   "David Villa"
+  ],
+  "correct": 0,
+  "explanation": "La Spagna batté i Paesi Bassi 1-0 ai supplementari."
+ },
+ {
+  "id": "spo-00028",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 1,
+  "q": "In quale sport si disputa il torneo Sei Nazioni?",
+  "options": [
+   "Rugby",
+   "Calcio",
+   "Pallavolo",
+   "Pallanuoto"
+  ],
+  "correct": 0,
+  "explanation": "L'Italia vi partecipa dal 2000."
+ },
+ {
+  "id": "spo-00029",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 3,
+  "q": "Quanti ostacoli ci sono nei 110 metri ostacoli?",
+  "options": [
+   "10",
+   "12",
+   "8",
+   "15"
+  ],
+  "correct": 0,
+  "explanation": "Per gli uomini sono alti 106,7 cm."
+ },
+ {
+  "id": "spo-00030",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "Fino al 2025, quale tennista aveva vinto più titoli dello Slam nel singolare maschile?",
+  "options": [
+   "Rafael Nadal",
+   "Roger Federer",
+   "Novak Djokovic",
+   "Carlos Alcaraz"
+  ],
+  "correct": 2,
+  "explanation": "Djokovic era arrivato a 24 titoli."
+ },
+ {
+  "id": "spo-00031",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 1,
+  "q": "Di che colore è la maglia del leader del Tour de France?",
+  "options": [
+   "Gialla",
+   "Rosa",
+   "Verde",
+   "Rossa"
+  ],
+  "correct": 0,
+  "explanation": "Al Giro d'Italia il leader veste invece la maglia rosa."
+ },
+ {
+  "id": "spo-00032",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 1,
+  "q": "Che cosa si lancia nel getto del peso?",
+  "options": [
+   "Un disco",
+   "Una sfera di metallo",
+   "Un giavellotto",
+   "Un bastone"
+  ],
+  "correct": 1,
+  "explanation": "Per gli uomini la sfera pesa 7,26 kg."
+ },
+ {
+  "id": "spo-00033",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 3,
+  "q": "In che anno la Ferrari vinse il suo primo Mondiale costruttori di Formula 1?",
+  "options": [
+   "1975",
+   "1952",
+   "1979",
+   "1961"
+  ],
+  "correct": 3,
+  "explanation": "Il primo titolo piloti era arrivato con Alberto Ascari nel 1952."
+ },
+ {
+  "id": "spo-00034",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "Quali città hanno ospitato le Olimpiadi invernali del 2026?",
+  "options": [
+   "Oslo",
+   "Milano e Cortina",
+   "Pechino",
+   "Torino e Sestriere"
+  ],
+  "correct": 1,
+  "explanation": "L'Italia aveva già ospitato i Giochi invernali a Cortina nel 1956 e a Torino nel 2006."
+ },
+ {
+  "id": "spo-00035",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 2,
+  "q": "In quale squadra NBA giocò tutta la carriera Kobe Bryant?",
+  "options": [
+   "Chicago Bulls",
+   "Boston Celtics",
+   "Los Angeles Lakers",
+   "Miami Heat"
+  ],
+  "correct": 2,
+  "explanation": "Vinse 5 titoli NBA in 20 stagioni."
+ },
+ {
+  "id": "spo-00036",
+  "section": "quiz",
+  "category": "Sport",
+  "difficulty": 3,
+  "q": "A quale Olimpiade Alberto Tomba vinse i suoi primi ori?",
+  "options": [
+   "Sarajevo 1984",
+   "Albertville 1992",
+   "Lillehammer 1994",
+   "Calgary 1988"
+  ],
+  "correct": 3,
+  "explanation": "A Calgary vinse sia lo slalom sia il gigante."
+ },
+ {
+  "id": "art-00017",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha scritto «La luna e i falò»?",
+  "options": [
+   "Beppe Fenoglio",
+   "Elio Vittorini",
+   "Cesare Pavese",
+   "Natalia Ginzburg"
+  ],
+  "correct": 2,
+  "explanation": "Fu il suo ultimo romanzo, del 1950."
+ },
+ {
+  "id": "art-00018",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha dipinto «Il Quarto Stato»?",
+  "options": [
+   "Umberto Boccioni",
+   "Giovanni Segantini",
+   "Giuseppe Pellizza da Volpedo",
+   "Telemaco Signorini"
+  ],
+  "correct": 2,
+  "explanation": "Il quadro del 1901 è al Museo del Novecento di Milano."
+ },
+ {
+  "id": "art-00019",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha scritto «Il grande Gatsby»?",
+  "options": [
+   "John Steinbeck",
+   "Ernest Hemingway",
+   "William Faulkner",
+   "F. Scott Fitzgerald"
+  ],
+  "correct": 3,
+  "explanation": "Il romanzo del 1925 è ambientato nell'età del jazz."
+ },
+ {
+  "id": "art-00020",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha scritto «Guerra e pace»?",
+  "options": [
+   "Anton Čechov",
+   "Ivan Turgenev",
+   "Fëdor Dostoevskij",
+   "Lev Tolstoj"
+  ],
+  "correct": 3,
+  "explanation": "Racconta la Russia ai tempi delle guerre napoleoniche."
+ },
+ {
+  "id": "art-00021",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha scritto «Don Chisciotte della Mancia»?",
+  "options": [
+   "Lope de Vega",
+   "Calderón de la Barca",
+   "Miguel de Cervantes",
+   "Federico García Lorca"
+  ],
+  "correct": 2,
+  "explanation": "Il fedele scudiero di Don Chisciotte è Sancho Panza."
+ },
+ {
+  "id": "art-00022",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 1,
+  "q": "In quale città si trova il museo del Louvre?",
+  "options": [
+   "Londra",
+   "Parigi",
+   "Madrid",
+   "Bruxelles"
+  ],
+  "correct": 1,
+  "explanation": "La piramide di vetro all'ingresso è del 1989."
+ },
+ {
+  "id": "art-00023",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 3,
+  "q": "Chi ha dipinto «Il giuramento degli Orazi»?",
+  "options": [
+   "Jean-Auguste-Dominique Ingres",
+   "Jacques-Louis David",
+   "Eugène Delacroix",
+   "Théodore Géricault"
+  ],
+  "correct": 1,
+  "explanation": "Il quadro del 1784 è un manifesto del Neoclassicismo."
+ },
+ {
+  "id": "art-00024",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 1,
+  "q": "Chi ha scritto «Alice nel Paese delle Meraviglie»?",
+  "options": [
+   "C. S. Lewis",
+   "Lewis Carroll",
+   "Roald Dahl",
+   "Kenneth Grahame"
+  ],
+  "correct": 1,
+  "explanation": "Il libro uscì nel 1865."
+ },
+ {
+  "id": "art-00025",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha creato il personaggio di Peter Pan?",
+  "options": [
+   "Lewis Carroll",
+   "J. M. Barrie",
+   "Roald Dahl",
+   "Rudyard Kipling"
+  ],
+  "correct": 1,
+  "explanation": "Peter Pan vive nell'Isola che non c'è."
+ },
+ {
+  "id": "art-00026",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha scritto la poesia «X Agosto»?",
+  "options": [
+   "Giosuè Carducci",
+   "Giovanni Pascoli",
+   "Gabriele D'Annunzio",
+   "Ugo Foscolo"
+  ],
+  "correct": 1,
+  "explanation": "Ricorda l'uccisione del padre del poeta, il 10 agosto 1867."
+ },
+ {
+  "id": "art-00027",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 3,
+  "q": "Chi ha scritto il carme «Dei Sepolcri»?",
+  "options": [
+   "Ugo Foscolo",
+   "Alessandro Manzoni",
+   "Giacomo Leopardi",
+   "Vincenzo Monti"
+  ],
+  "correct": 0,
+  "explanation": "Fu pubblicato nel 1807."
+ },
+ {
+  "id": "art-00028",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha scolpito «Il pensatore»?",
+  "options": [
+   "Auguste Rodin",
+   "Antonio Canova",
+   "Alberto Giacometti",
+   "Constantin Brâncuși"
+  ],
+  "correct": 0,
+  "explanation": "In origine doveva rappresentare Dante davanti alla Porta dell'Inferno."
+ },
+ {
+  "id": "art-00029",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 3,
+  "q": "Chi ha dipinto «La zattera della Medusa»?",
+  "options": [
+   "Théodore Géricault",
+   "Jacques-Louis David",
+   "Eugène Delacroix",
+   "Gustave Courbet"
+  ],
+  "correct": 0,
+  "explanation": "Racconta un vero naufragio avvenuto nel 1816."
+ },
+ {
+  "id": "art-00030",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha scritto il «Decameron»?",
+  "options": [
+   "Francesco Petrarca",
+   "Niccolò Machiavelli",
+   "Dante Alighieri",
+   "Giovanni Boccaccio"
+  ],
+  "correct": 3,
+  "explanation": "Dieci giovani raccontano cento novelle per sfuggire alla peste del 1348."
+ },
+ {
+  "id": "art-00031",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 2,
+  "q": "Chi ha scritto «Il Principe»?",
+  "options": [
+   "Niccolò Machiavelli",
+   "Baldassarre Castiglione",
+   "Tommaso Moro",
+   "Francesco Guicciardini"
+  ],
+  "correct": 0,
+  "explanation": "Da lui viene l'aggettivo «machiavellico»."
+ },
+ {
+  "id": "art-00032",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 1,
+  "q": "Chi ha scritto «Il libro della giungla»?",
+  "options": [
+   "Jules Verne",
+   "Robert Louis Stevenson",
+   "Jack London",
+   "Rudyard Kipling"
+  ],
+  "correct": 3,
+  "explanation": "Il protagonista è Mowgli, cresciuto dai lupi."
+ },
+ {
+  "id": "art-00033",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 1,
+  "q": "Chi ha scritto «Ventimila leghe sotto i mari»?",
+  "options": [
+   "H. G. Wells",
+   "Jules Verne",
+   "Emilio Salgari",
+   "Arthur Conan Doyle"
+  ],
+  "correct": 1,
+  "explanation": "Il capitano Nemo guida il sottomarino Nautilus."
+ },
+ {
+  "id": "art-00034",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 3,
+  "q": "Quale artista espose come opera un orinatoio firmato «R. Mutt», nel 1917?",
+  "options": [
+   "Francis Picabia",
+   "Man Ray",
+   "Kurt Schwitters",
+   "Marcel Duchamp"
+  ],
+  "correct": 3,
+  "explanation": "Si intitola «Fontana» ed è il più famoso ready-made."
+ },
+ {
+  "id": "art-00035",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 3,
+  "q": "Chi pubblicò «Gli indifferenti» nel 1929?",
+  "options": [
+   "Alberto Moravia",
+   "Elio Vittorini",
+   "Italo Svevo",
+   "Cesare Pavese"
+  ],
+  "correct": 0,
+  "explanation": "Moravia lo scrisse quando aveva poco più di vent'anni."
+ },
+ {
+  "id": "art-00036",
+  "section": "quiz",
+  "category": "Arte & Letteratura",
+  "difficulty": 3,
+  "q": "Chi ha dipinto la «Venere di Urbino»?",
+  "options": [
+   "Raffaello",
+   "Tintoretto",
+   "Tiziano",
+   "Giorgione"
+  ],
+  "correct": 2,
+  "explanation": "Il quadro del 1538 è conservato agli Uffizi."
+ },
+ {
+  "id": "nat-00017",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "Qual è il felino più grande dell'Africa?",
+  "options": [
+   "Leopardo",
+   "Leone",
+   "Caracal",
+   "Ghepardo"
+  ],
+  "correct": 1,
+  "explanation": "La tigre, asiatica, è il felino più grande in assoluto."
+ },
+ {
+  "id": "nat-00018",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "Come si chiama il maschio dell'ape?",
+  "options": [
+   "Bombo",
+   "Fuco",
+   "Calabrone",
+   "Vespone"
+  ],
+  "correct": 1,
+  "explanation": "Il suo compito è fecondare la regina."
+ },
+ {
+  "id": "nat-00019",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "Da quale albero si ricava il sughero?",
+  "options": [
+   "Faggio",
+   "Pino marittimo",
+   "Betulla",
+   "Quercia da sughero"
+  ],
+  "correct": 3,
+  "explanation": "La corteccia si toglie ogni 9-12 anni senza abbattere l'albero."
+ },
+ {
+  "id": "nat-00020",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "Quale uccello è famoso per imitare la voce umana?",
+  "options": [
+   "Passero",
+   "Pappagallo",
+   "Merlo",
+   "Gabbiano"
+  ],
+  "correct": 1,
+  "explanation": "Il pappagallo cenerino africano è tra i più abili."
+ },
+ {
+  "id": "nat-00021",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "Come si chiama il cucciolo della volpe?",
+  "options": [
+   "Leprotto",
+   "Volpacchiotto",
+   "Cerbiatto",
+   "Lupacchiotto"
+  ],
+  "correct": 1,
+  "explanation": "Nasce in primavera, di solito in una tana scavata nel terreno."
+ },
+ {
+  "id": "nat-00022",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "Quale di questi animali è un anfibio?",
+  "options": [
+   "Geco",
+   "Iguana",
+   "Lucertola",
+   "Salamandra"
+  ],
+  "correct": 3,
+  "explanation": "Gli anfibi nascono in acqua e respirano anche con la pelle."
+ },
+ {
+  "id": "nat-00023",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 3,
+  "q": "Quale pianta, tecnicamente un'erba, può superare i 30 metri d'altezza?",
+  "options": [
+   "Canna da zucchero",
+   "Bambù",
+   "Papiro",
+   "Mais"
+  ],
+  "correct": 1,
+  "explanation": "Alcune specie crescono di quasi un metro al giorno."
+ },
+ {
+  "id": "nat-00024",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 1,
+  "q": "Come si chiamano i lunghi denti dell'elefante?",
+  "options": [
+   "Zanne",
+   "Corna",
+   "Artigli",
+   "Canini"
+  ],
+  "correct": 0,
+  "explanation": "Sono incisivi che crescono per tutta la vita."
+ },
+ {
+  "id": "nat-00025",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 1,
+  "q": "Quale serpente velenoso vive in Italia?",
+  "options": [
+   "Vipera",
+   "Mamba",
+   "Cobra",
+   "Taipan"
+  ],
+  "correct": 0,
+  "explanation": "La specie più diffusa è la vipera comune."
+ },
+ {
+  "id": "nat-00026",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "Quale mammifero marino è chiamato «balena assassina»?",
+  "options": [
+   "Narvalo",
+   "Capodoglio",
+   "Beluga",
+   "Orca"
+  ],
+  "correct": 3,
+  "explanation": "In realtà è il più grande dei delfini."
+ },
+ {
+  "id": "nat-00027",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 1,
+  "q": "Con che cosa respirano i pesci?",
+  "options": [
+   "Con le branchie",
+   "Con la pelle",
+   "Con le pinne",
+   "Con i polmoni"
+  ],
+  "correct": 0,
+  "explanation": "Le branchie estraggono l'ossigeno sciolto nell'acqua."
+ },
+ {
+  "id": "nat-00028",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 1,
+  "q": "Quale insetto si illumina di notte?",
+  "options": [
+   "Cicala",
+   "Libellula",
+   "Lucciola",
+   "Coccinella"
+  ],
+  "correct": 2,
+  "explanation": "La luce serve a maschi e femmine per trovarsi."
+ },
+ {
+  "id": "nat-00029",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "Quante paia di ali ha una farfalla?",
+  "options": [
+   "2",
+   "3",
+   "1",
+   "4"
+  ],
+  "correct": 0,
+  "explanation": "Le ali sono coperte di minuscole squame colorate."
+ },
+ {
+  "id": "nat-00030",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 3,
+  "q": "Quale albero ha esemplari di quasi 5.000 anni, i più antichi conosciuti?",
+  "options": [
+   "Sequoia gigante",
+   "Baobab",
+   "Pino dai coni setolosi",
+   "Olivo"
+  ],
+  "correct": 2,
+  "explanation": "Il più famoso, chiamato Matusalemme, cresce in California."
+ },
+ {
+  "id": "nat-00031",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 1,
+  "q": "Come si chiama lo spostamento stagionale degli uccelli?",
+  "options": [
+   "Migrazione",
+   "Muta",
+   "Metamorfosi",
+   "Letargo"
+  ],
+  "correct": 0,
+  "explanation": "Le rondini, per esempio, svernano in Africa."
+ },
+ {
+  "id": "nat-00032",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "Quale piccolo roditore dorme in letargo anche sei mesi?",
+  "options": [
+   "Scoiattolo",
+   "Topo",
+   "Criceto",
+   "Ghiro"
+  ],
+  "correct": 3,
+  "explanation": "Da qui l'espressione «dormire come un ghiro»."
+ },
+ {
+  "id": "nat-00033",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 3,
+  "q": "In quale cervide anche le femmine hanno le corna?",
+  "options": [
+   "Renna",
+   "Alce",
+   "Daino",
+   "Capriolo"
+  ],
+  "correct": 0,
+  "explanation": "In Nord America la renna si chiama caribù."
+ },
+ {
+  "id": "nat-00034",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 2,
+  "q": "A quale gruppo appartengono ragni e scorpioni?",
+  "options": [
+   "Aracnidi",
+   "Miriapodi",
+   "Crostacei",
+   "Insetti"
+  ],
+  "correct": 0,
+  "explanation": "Hanno otto zampe, mentre gli insetti ne hanno sei."
+ },
+ {
+  "id": "nat-00035",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 3,
+  "q": "Quale conifera, unica tra quelle italiane, perde gli aghi in inverno?",
+  "options": [
+   "Abete",
+   "Larice",
+   "Pino silvestre",
+   "Cipresso"
+  ],
+  "correct": 1,
+  "explanation": "In autunno i suoi aghi diventano gialli."
+ },
+ {
+  "id": "nat-00036",
+  "section": "quiz",
+  "category": "Natura & Animali",
+  "difficulty": 1,
+  "q": "Come si chiama il cucciolo della pecora?",
+  "options": [
+   "Agnello",
+   "Capretto",
+   "Vitello",
+   "Puledro"
+  ],
+  "correct": 0,
+  "explanation": "Il capretto è invece il piccolo della capra."
+ },
+ {
+  "id": "ita-00017",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "Qual è il capoluogo delle Marche?",
+  "options": [
+   "Ascoli Piceno",
+   "Macerata",
+   "Pesaro",
+   "Ancona"
+  ],
+  "correct": 3,
+  "explanation": "Il suo porto si affaccia sull'Adriatico."
+ },
+ {
+  "id": "ita-00018",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 1,
+  "q": "Qual è il capoluogo della Sardegna?",
+  "options": [
+   "Cagliari",
+   "Nuoro",
+   "Sassari",
+   "Olbia"
+  ],
+  "correct": 0,
+  "explanation": "Sassari è la seconda città dell'isola."
+ },
+ {
+  "id": "ita-00019",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "In quale città si trova l'Arena dove ogni estate si fa l'opera lirica?",
+  "options": [
+   "Padova",
+   "Verona",
+   "Mantova",
+   "Vicenza"
+  ],
+  "correct": 1,
+  "explanation": "Il festival lirico dell'Arena si tiene dal 1913."
+ },
+ {
+  "id": "ita-00020",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "In quale regione si trova il lago Trasimeno?",
+  "options": [
+   "Lazio",
+   "Umbria",
+   "Marche",
+   "Toscana"
+  ],
+  "correct": 1,
+  "explanation": "È il quarto lago d'Italia per superficie."
+ },
+ {
+  "id": "ita-00021",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "Quale città pugliese è chiamata «la città dei due mari»?",
+  "options": [
+   "Brindisi",
+   "Lecce",
+   "Bari",
+   "Taranto"
+  ],
+  "correct": 3,
+  "explanation": "Si affaccia sul Mar Grande e sul Mar Piccolo."
+ },
+ {
+  "id": "ita-00022",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "Quale isola del golfo di Napoli è famosa per i Faraglioni?",
+  "options": [
+   "Procida",
+   "Capri",
+   "Ventotene",
+   "Ischia"
+  ],
+  "correct": 1,
+  "explanation": "I Faraglioni sono tre grandi scogli di roccia calcarea."
+ },
+ {
+  "id": "ita-00023",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "In quale città si trova la Galleria Vittorio Emanuele II?",
+  "options": [
+   "Torino",
+   "Genova",
+   "Milano",
+   "Napoli"
+  ],
+  "correct": 2,
+  "explanation": "Collega piazza del Duomo a piazza della Scala."
+ },
+ {
+  "id": "ita-00024",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 3,
+  "q": "In quale città si celebra la festa di Sant'Agata, a febbraio?",
+  "options": [
+   "Siracusa",
+   "Palermo",
+   "Messina",
+   "Catania"
+  ],
+  "correct": 3,
+  "explanation": "Sant'Agata è la patrona della città."
+ },
+ {
+  "id": "ita-00025",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "Quale fiume attraversa Verona?",
+  "options": [
+   "Mincio",
+   "Brenta",
+   "Adige",
+   "Piave"
+  ],
+  "correct": 2,
+  "explanation": "È il secondo fiume italiano per lunghezza."
+ },
+ {
+  "id": "ita-00026",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "In quale regione si trova la Reggia di Venaria Reale?",
+  "options": [
+   "Valle d'Aosta",
+   "Lombardia",
+   "Piemonte",
+   "Liguria"
+  ],
+  "correct": 2,
+  "explanation": "Era una residenza di caccia dei Savoia."
+ },
+ {
+  "id": "ita-00027",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "Qual è il simbolo di Firenze?",
+  "options": [
+   "Il grifone",
+   "Il giglio",
+   "Il leone",
+   "L'aquila"
+  ],
+  "correct": 1,
+  "explanation": "Il giglio rosso compare anche sullo stemma della Fiorentina."
+ },
+ {
+  "id": "ita-00028",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 1,
+  "q": "In quale regione si trova Venezia?",
+  "options": [
+   "Veneto",
+   "Lombardia",
+   "Friuli-Venezia Giulia",
+   "Emilia-Romagna"
+  ],
+  "correct": 0,
+  "explanation": "Venezia è il capoluogo del Veneto."
+ },
+ {
+  "id": "ita-00029",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "Quale montagna si vede da Breuil-Cervinia?",
+  "options": [
+   "Monte Bianco",
+   "Monte Rosa",
+   "Cervino",
+   "Gran Paradiso"
+  ],
+  "correct": 2,
+  "explanation": "Sul versante svizzero lo chiamano Matterhorn."
+ },
+ {
+  "id": "ita-00030",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "Qual è la regione italiana con più abitanti?",
+  "options": [
+   "Lombardia",
+   "Campania",
+   "Sicilia",
+   "Lazio"
+  ],
+  "correct": 0,
+  "explanation": "Ha circa 10 milioni di abitanti."
+ },
+ {
+  "id": "ita-00031",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 3,
+  "q": "In quale città si trova il Palazzo Ducale con la Camera degli Sposi del Mantegna?",
+  "options": [
+   "Modena",
+   "Urbino",
+   "Mantova",
+   "Ferrara"
+  ],
+  "correct": 2,
+  "explanation": "Fu la reggia dei Gonzaga."
+ },
+ {
+  "id": "ita-00032",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 3,
+  "q": "In quale città si trova il Castello Estense, circondato da un fossato?",
+  "options": [
+   "Reggio Emilia",
+   "Modena",
+   "Ferrara",
+   "Parma"
+  ],
+  "correct": 2,
+  "explanation": "Fu costruito nel 1385 dalla famiglia d'Este."
+ },
+ {
+  "id": "ita-00033",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 3,
+  "q": "In quale città sarda si svolge la Faradda dei Candelieri il 14 agosto?",
+  "options": [
+   "Nuoro",
+   "Sassari",
+   "Oristano",
+   "Cagliari"
+  ],
+  "correct": 1,
+  "explanation": "I Candelieri sono grandi colonne di legno portate a spalla."
+ },
+ {
+  "id": "ita-00034",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 3,
+  "q": "In quale regione si trovano i templi greci di Paestum?",
+  "options": [
+   "Basilicata",
+   "Puglia",
+   "Campania",
+   "Calabria"
+  ],
+  "correct": 2,
+  "explanation": "Sono tra i templi greci meglio conservati al mondo."
+ },
+ {
+  "id": "ita-00035",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 1,
+  "q": "Quale città è chiamata «la città eterna»?",
+  "options": [
+   "Roma",
+   "Gerusalemme",
+   "Atene",
+   "Firenze"
+  ],
+  "correct": 0,
+  "explanation": "Il soprannome risale ai poeti latini."
+ },
+ {
+  "id": "ita-00036",
+  "section": "quiz",
+  "category": "Italia",
+  "difficulty": 2,
+  "q": "Quale passo alpino ha dato il nome ai cani San Bernardo?",
+  "options": [
+   "Gran San Bernardo",
+   "Passo del Brennero",
+   "Passo del Sempione",
+   "Passo dello Stelvio"
+  ],
+  "correct": 0,
+  "explanation": "I monaci dell'ospizio li usavano per soccorrere i viandanti."
+ },
+ {
+  "id": "pop-00017",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Come si chiama la sorella di Bart Simpson che suona il sassofono?",
+  "options": [
+   "Lisa",
+   "Maggie",
+   "Marge",
+   "Patty"
+  ],
+  "correct": 0,
+  "explanation": "Lisa è la più studiosa della famiglia."
+ },
+ {
+  "id": "pop-00018",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Come si chiama il personaggio con occhiali e maglia a righe da trovare nei libri illustrati?",
+  "options": [
+   "Paddington",
+   "Charlie Brown",
+   "Tintin",
+   "Wally"
+  ],
+  "correct": 3,
+  "explanation": "Negli Stati Uniti si chiama Waldo."
+ },
+ {
+  "id": "pop-00019",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "In che anno è nato WhatsApp?",
+  "options": [
+   "2011",
+   "2009",
+   "2006",
+   "2013"
+  ],
+  "correct": 1,
+  "explanation": "Fu acquistato da Facebook nel 2014."
+ },
+ {
+  "id": "pop-00020",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 1,
+  "q": "Come si chiama il gatto che insegue sempre il topo Jerry?",
+  "options": [
+   "Tom",
+   "Felix",
+   "Silvestro",
+   "Garfield"
+  ],
+  "correct": 0,
+  "explanation": "I primi cortometraggi sono del 1940."
+ },
+ {
+  "id": "pop-00021",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "In quanti si gioca lo scopone scientifico?",
+  "options": [
+   "2",
+   "3",
+   "4",
+   "6"
+  ],
+  "correct": 2,
+  "explanation": "Si gioca in due coppie."
+ },
+ {
+  "id": "pop-00022",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Di chi sono nipoti Qui, Quo e Qua?",
+  "options": [
+   "Gastone",
+   "Paperino",
+   "Topolino",
+   "Paperoga"
+  ],
+  "correct": 1,
+  "explanation": "Zio Paperone è il loro prozio."
+ },
+ {
+  "id": "pop-00023",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 3,
+  "q": "Come si chiama l'omino fatto di pneumatici, mascotte della Michelin?",
+  "options": [
+   "Mr. Muscolo",
+   "Mastro Lindo",
+   "Ronald",
+   "Bibendum"
+  ],
+  "correct": 3,
+  "explanation": "Nacque nel 1898 ed è una delle mascotte più antiche."
+ },
+ {
+  "id": "pop-00024",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Quale marca ha come logo lo «swoosh»?",
+  "options": [
+   "Puma",
+   "Nike",
+   "Reebok",
+   "Adidas"
+  ],
+  "correct": 1,
+  "explanation": "Il logo fu disegnato nel 1971 per 35 dollari."
+ },
+ {
+  "id": "pop-00025",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Quale social è usato soprattutto per il lavoro e i curriculum?",
+  "options": [
+   "Tumblr",
+   "Pinterest",
+   "LinkedIn",
+   "Reddit"
+  ],
+  "correct": 2,
+  "explanation": "Fu acquistato da Microsoft nel 2016."
+ },
+ {
+  "id": "pop-00026",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Come si chiama il protagonista di Cattivissimo me?",
+  "options": [
+   "Gru",
+   "Balthazar Bratt",
+   "Dottor Nefario",
+   "Vector"
+  ],
+  "correct": 0,
+  "explanation": "I Minions sono i suoi aiutanti gialli."
+ },
+ {
+  "id": "pop-00027",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 1,
+  "q": "Che animale è Peppa Pig?",
+  "options": [
+   "Una cagnolina",
+   "Una maialina",
+   "Una pecora",
+   "Una coniglietta"
+  ],
+  "correct": 1,
+  "explanation": "Il cartone britannico è nato nel 2004."
+ },
+ {
+  "id": "pop-00028",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Quale personaggio dei Looney Tunes chiede «Che succede, amico?»",
+  "options": [
+   "Porky Pig",
+   "Bugs Bunny",
+   "Daffy Duck",
+   "Titti"
+  ],
+  "correct": 1,
+  "explanation": "In originale dice «What's up, Doc?»."
+ },
+ {
+  "id": "pop-00029",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 3,
+  "q": "In che anno è nato Twitter?",
+  "options": [
+   "2004",
+   "2008",
+   "2006",
+   "2010"
+  ],
+  "correct": 2,
+  "explanation": "Il primo tweet fu pubblicato a marzo 2006."
+ },
+ {
+  "id": "pop-00030",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 3,
+  "q": "Come si chiamava il primo smartphone Android, del 2008?",
+  "options": [
+   "HTC Dream",
+   "Samsung Galaxy S",
+   "Motorola Droid",
+   "Nexus One"
+  ],
+  "correct": 0,
+  "explanation": "Negli Stati Uniti era venduto come T-Mobile G1."
+ },
+ {
+  "id": "pop-00031",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 1,
+  "q": "In quale gioco si indovina il personaggio dell'altro con domande sì o no?",
+  "options": [
+   "Indovina chi?",
+   "Taboo",
+   "Pictionary",
+   "Cluedo"
+  ],
+  "correct": 0,
+  "explanation": "Ogni giocatore ha un tabellone pieno di facce."
+ },
+ {
+  "id": "pop-00032",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Chi ha fondato SpaceX?",
+  "options": [
+   "Peter Thiel",
+   "Jeff Bezos",
+   "Elon Musk",
+   "Richard Branson"
+  ],
+  "correct": 2,
+  "explanation": "Jeff Bezos ha invece fondato Blue Origin."
+ },
+ {
+  "id": "pop-00033",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Quale app di messaggi ha come logo un aeroplanino di carta?",
+  "options": [
+   "Messenger",
+   "Viber",
+   "Telegram",
+   "Signal"
+  ],
+  "correct": 2,
+  "explanation": "È famosa per i canali e i gruppi molto grandi."
+ },
+ {
+  "id": "pop-00034",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 1,
+  "q": "Come si chiama la bambola più famosa del mondo, creata nel 1959?",
+  "options": [
+   "Winx",
+   "Polly Pocket",
+   "Bratz",
+   "Barbie"
+  ],
+  "correct": 3,
+  "explanation": "Il suo nome completo è Barbara Millicent Roberts."
+ },
+ {
+  "id": "pop-00035",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "Di quale Paese è la serie animata Winx Club?",
+  "options": [
+   "Giappone",
+   "Francia",
+   "Stati Uniti",
+   "Italia"
+  ],
+  "correct": 3,
+  "explanation": "L'ha creata Iginio Straffi con lo studio Rainbow, nelle Marche."
+ },
+ {
+  "id": "pop-00036",
+  "section": "quiz",
+  "category": "Cultura Pop & Web",
+  "difficulty": 2,
+  "q": "In quale gioco si fa indovinare una parola disegnandola?",
+  "options": [
+   "Cluedo",
+   "Scarabeo",
+   "Taboo",
+   "Pictionary"
+  ],
+  "correct": 3,
+  "explanation": "In Taboo invece si descrive la parola senza usare quelle vietate."
+ },
+ {
+  "id": "cuc-00017",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 2,
+  "q": "Da quale regione vengono le orecchiette?",
+  "options": [
+   "Sicilia",
+   "Calabria",
+   "Puglia",
+   "Campania"
+  ],
+  "correct": 2,
+  "explanation": "Il condimento più classico sono le cime di rapa."
+ },
+ {
+  "id": "cuc-00018",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 3,
+  "q": "Quale formaggio si grattugia sulla pasta alla Norma?",
+  "options": [
+   "Provola",
+   "Parmigiano",
+   "Pecorino romano",
+   "Ricotta salata"
+  ],
+  "correct": 3,
+  "explanation": "La ricetta catanese vuole melanzane fritte, pomodoro e basilico."
+ },
+ {
+  "id": "cuc-00019",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 2,
+  "q": "Che cosa sono i cantucci toscani?",
+  "options": [
+   "Salumi di cinghiale",
+   "Pani senza lievito",
+   "Biscotti secchi alle mandorle",
+   "Formaggi stagionati"
+  ],
+  "correct": 2,
+  "explanation": "Si inzuppano tradizionalmente nel Vin Santo."
+ },
+ {
+  "id": "cuc-00020",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 2,
+  "q": "Quale salsa si prepara con tuorli d'uovo, olio e limone o aceto?",
+  "options": [
+   "Maionese",
+   "Ketchup",
+   "Besciamella",
+   "Senape"
+  ],
+  "correct": 0,
+  "explanation": "La besciamella si fa invece con latte, burro e farina."
+ },
+ {
+  "id": "cuc-00021",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 2,
+  "q": "Con quali ingredienti si prepara la besciamella?",
+  "options": [
+   "Acqua, farina e lievito",
+   "Uova, olio e limone",
+   "Panna, burro e formaggio",
+   "Latte, burro e farina"
+  ],
+  "correct": 3,
+  "explanation": "È la base delle lasagne alla bolognese."
+ },
+ {
+  "id": "cuc-00022",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 3,
+  "q": "Che cosa c'è nel pesto alla trapanese, oltre al basilico?",
+  "options": [
+   "Pomodoro e mandorle",
+   "Pinoli e pecorino",
+   "Noci e ricotta",
+   "Pistacchi e menta"
+  ],
+  "correct": 0,
+  "explanation": "È il pesto tipico della Sicilia occidentale."
+ },
+ {
+  "id": "cuc-00023",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 3,
+  "q": "Che cosa sono gli edamame?",
+  "options": [
+   "Baccelli di soia acerba",
+   "Funghi giapponesi",
+   "Spaghetti di riso",
+   "Alghe essiccate"
+  ],
+  "correct": 0,
+  "explanation": "Si servono bolliti e salati, spesso come antipasto."
+ },
+ {
+  "id": "cuc-00024",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 1,
+  "q": "Da quale Paese viene il «fish and chips»?",
+  "options": [
+   "Irlanda",
+   "Stati Uniti",
+   "Regno Unito",
+   "Australia"
+  ],
+  "correct": 2,
+  "explanation": "È pesce fritto in pastella servito con patatine."
+ },
+ {
+  "id": "cuc-00025",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 2,
+  "q": "Quale celebre vino si produce con il Sangiovese a Montalcino?",
+  "options": [
+   "Barolo",
+   "Brunello",
+   "Amarone",
+   "Primitivo"
+  ],
+  "correct": 1,
+  "explanation": "Il Brunello di Montalcino è un vino DOCG dal 1980."
+ },
+ {
+  "id": "cuc-00026",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 3,
+  "q": "Quale vino veneto si fa con uve lasciate appassire?",
+  "options": [
+   "Prosecco",
+   "Lugana",
+   "Soave",
+   "Amarone"
+  ],
+  "correct": 3,
+  "explanation": "Si chiama Amarone della Valpolicella e nasce in provincia di Verona."
+ },
+ {
+  "id": "cuc-00027",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 2,
+  "q": "Che cosa dà alla maionese il suo colore giallo?",
+  "options": [
+   "La senape",
+   "Il limone",
+   "Lo zafferano",
+   "Il tuorlo d'uovo"
+  ],
+  "correct": 3,
+  "explanation": "L'olio, emulsionato con il tuorlo, la rende densa."
+ },
+ {
+  "id": "cuc-00028",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 1,
+  "q": "Con quale cereale si fa il pane più comune?",
+  "options": [
+   "Riso",
+   "Frumento",
+   "Mais",
+   "Avena"
+  ],
+  "correct": 1,
+  "explanation": "Il frumento è chiamato anche grano."
+ },
+ {
+  "id": "cuc-00029",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 1,
+  "q": "Quale ortaggio è la base della parmigiana?",
+  "options": [
+   "Carciofi",
+   "Zucchine",
+   "Melanzane",
+   "Peperoni"
+  ],
+  "correct": 2,
+  "explanation": "Esistono anche varianti con le zucchine."
+ },
+ {
+  "id": "cuc-00030",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 3,
+  "q": "Quale spezia si ricava dalla corteccia di un albero?",
+  "options": [
+   "Pepe nero",
+   "Chiodi di garofano",
+   "Cannella",
+   "Noce moscata"
+  ],
+  "correct": 2,
+  "explanation": "La noce moscata è invece un seme e i chiodi di garofano sono boccioli."
+ },
+ {
+  "id": "cuc-00031",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 2,
+  "q": "Quale liquore sardo si fa con le bacche di una pianta della macchia mediterranea?",
+  "options": [
+   "Nocino",
+   "Mirto",
+   "Genepì",
+   "Limoncello"
+  ],
+  "correct": 1,
+  "explanation": "Esiste nella versione rossa, con le bacche, e bianca, con le foglie."
+ },
+ {
+  "id": "cuc-00032",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 1,
+  "q": "Da quale animale viene il latte del Parmigiano Reggiano?",
+  "options": [
+   "Mucca",
+   "Pecora",
+   "Bufala",
+   "Capra"
+  ],
+  "correct": 0,
+  "explanation": "Si usa latte vaccino crudo della zona di produzione."
+ },
+ {
+  "id": "cuc-00033",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 3,
+  "q": "Per quanto deve stagionare come minimo il Parmigiano Reggiano?",
+  "options": [
+   "24 mesi",
+   "36 mesi",
+   "6 mesi",
+   "12 mesi"
+  ],
+  "correct": 3,
+  "explanation": "Molte forme vengono stagionate 24 mesi o più."
+ },
+ {
+  "id": "cuc-00034",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 3,
+  "q": "Che cos'è la bagna cauda piemontese?",
+  "options": [
+   "Una zuppa fredda di pomodoro",
+   "Un vino frizzante delle Langhe",
+   "Un dolce al cucchiaio",
+   "Una salsa calda d'aglio e acciughe"
+  ],
+  "correct": 3,
+  "explanation": "Ci si intingono le verdure, crude o cotte."
+ },
+ {
+  "id": "cuc-00035",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 1,
+  "q": "Quale dolce di Natale con uvetta e canditi è tipico di Milano?",
+  "options": [
+   "Pandoro",
+   "Colomba",
+   "Panforte",
+   "Panettone"
+  ],
+  "correct": 3,
+  "explanation": "La colomba pasquale ha un impasto simile."
+ },
+ {
+  "id": "cuc-00036",
+  "section": "quiz",
+  "category": "Cibo & Cucina",
+  "difficulty": 2,
+  "q": "Qual è l'ingrediente principale dello tzatziki?",
+  "options": [
+   "Ricotta",
+   "Panna",
+   "Maionese",
+   "Yogurt"
+  ],
+  "correct": 3,
+  "explanation": "Con cetriolo, aglio e olio è una salsa tipica della Grecia."
+ },
+ {
+  "id": "mus-00017",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "Quale band britannica ha pubblicato «Stairway to Heaven»?",
+  "options": [
+   "Deep Purple",
+   "Led Zeppelin",
+   "The Who",
+   "Black Sabbath"
+  ],
+  "correct": 1,
+  "explanation": "Il brano è del 1971."
+ },
+ {
+  "id": "mus-00018",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "Da quale opera di Verdi viene il coro «Va, pensiero»?",
+  "options": [
+   "Nabucco",
+   "La traviata",
+   "Rigoletto",
+   "Aida"
+  ],
+  "correct": 0,
+  "explanation": "L'opera debuttò alla Scala di Milano nel 1842."
+ },
+ {
+  "id": "mus-00019",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "Chi è il cantante dei Rolling Stones?",
+  "options": [
+   "Keith Richards",
+   "Roger Daltrey",
+   "Robert Plant",
+   "Mick Jagger"
+  ],
+  "correct": 3,
+  "explanation": "La band si formò a Londra nel 1962."
+ },
+ {
+  "id": "mus-00020",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "Quale grande festival di musica elettronica si tiene in Belgio?",
+  "options": [
+   "Glastonbury",
+   "Primavera Sound",
+   "Tomorrowland",
+   "Coachella"
+  ],
+  "correct": 2,
+  "explanation": "Si tiene a Boom dal 2005."
+ },
+ {
+  "id": "mus-00021",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "Chi ha composto l'opera «Carmen»?",
+  "options": [
+   "Jules Massenet",
+   "Giacomo Puccini",
+   "Georges Bizet",
+   "Giuseppe Verdi"
+  ],
+  "correct": 2,
+  "explanation": "Debuttò a Parigi nel 1875."
+ },
+ {
+  "id": "mus-00022",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 3,
+  "q": "Chi ha composto la «Lucia di Lammermoor»?",
+  "options": [
+   "Gaetano Donizetti",
+   "Gioachino Rossini",
+   "Vincenzo Bellini",
+   "Giuseppe Verdi"
+  ],
+  "correct": 0,
+  "explanation": "Donizetti era nato a Bergamo nel 1797."
+ },
+ {
+  "id": "mus-00023",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 3,
+  "q": "In quale città lavorava il celebre liutaio Antonio Stradivari?",
+  "options": [
+   "Parma",
+   "Cremona",
+   "Mantova",
+   "Brescia"
+  ],
+  "correct": 1,
+  "explanation": "I suoi violini valgono oggi milioni di euro."
+ },
+ {
+  "id": "mus-00024",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 3,
+  "q": "Quale monaco medievale diede il nome alle note musicali?",
+  "options": [
+   "Francesco d'Assisi",
+   "Guido d'Arezzo",
+   "Tommaso d'Aquino",
+   "Gregorio Magno"
+  ],
+  "correct": 1,
+  "explanation": "Prese le sillabe dall'inno a San Giovanni «Ut queant laxis»."
+ },
+ {
+  "id": "mus-00025",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 1,
+  "q": "Quale strumento a fiato è il simbolo musicale della Scozia?",
+  "options": [
+   "Tromba",
+   "Cornamusa",
+   "Clarinetto",
+   "Fisarmonica"
+  ],
+  "correct": 1,
+  "explanation": "L'aria viene spinta nelle canne da una sacca di pelle."
+ },
+ {
+  "id": "mus-00026",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "Quale strumento ad arco è il più grave dell'orchestra?",
+  "options": [
+   "Contrabbasso",
+   "Violino",
+   "Violoncello",
+   "Viola"
+  ],
+  "correct": 0,
+  "explanation": "Si suona in piedi o seduti su uno sgabello alto."
+ },
+ {
+  "id": "mus-00027",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 1,
+  "q": "Quante linee ha il pentagramma?",
+  "options": [
+   "6",
+   "5",
+   "7",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "Il nome viene dal greco e significa «cinque linee»."
+ },
+ {
+  "id": "mus-00028",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 1,
+  "q": "Quale strumento è fatto di tamburi e piatti?",
+  "options": [
+   "Batteria",
+   "Tromba",
+   "Arpa",
+   "Flauto"
+  ],
+  "correct": 0,
+  "explanation": "Il batterista tiene il ritmo di tutta la band."
+ },
+ {
+  "id": "mus-00029",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "Come si chiama un gruppo di quattro musicisti?",
+  "options": [
+   "Trio",
+   "Sestetto",
+   "Quintetto",
+   "Quartetto"
+  ],
+  "correct": 3,
+  "explanation": "Il quartetto d'archi è formato da due violini, viola e violoncello."
+ },
+ {
+  "id": "mus-00030",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 3,
+  "q": "In quale città nacque Ludwig van Beethoven?",
+  "options": [
+   "Bonn",
+   "Salisburgo",
+   "Vienna",
+   "Berlino"
+  ],
+  "correct": 0,
+  "explanation": "Visse poi a Vienna fino alla morte, nel 1827."
+ },
+ {
+  "id": "mus-00031",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 3,
+  "q": "Quale band italiana pubblicò l'album «Hai paura del buio?» nel 1997?",
+  "options": [
+   "Verdena",
+   "Afterhours",
+   "Marlene Kuntz",
+   "Subsonica"
+  ],
+  "correct": 1,
+  "explanation": "Il cantante è Manuel Agnelli."
+ },
+ {
+  "id": "mus-00032",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 3,
+  "q": "Chi compose il canto noto come «Ave Maria» nato da un poema di Walter Scott?",
+  "options": [
+   "Charles Gounod",
+   "Franz Schubert",
+   "Wolfgang Amadeus Mozart",
+   "Johannes Brahms"
+  ],
+  "correct": 1,
+  "explanation": "Il titolo originale è «Ellens dritter Gesang», del 1825."
+ },
+ {
+  "id": "mus-00033",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 3,
+  "q": "Chi diede fuoco alla sua chitarra sul palco del Monterey Pop Festival nel 1967?",
+  "options": [
+   "Pete Townshend",
+   "Eric Clapton",
+   "Jimmy Page",
+   "Jimi Hendrix"
+  ],
+  "correct": 3,
+  "explanation": "Pete Townshend degli Who era famoso per spaccarle."
+ },
+ {
+  "id": "mus-00034",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "Quale cantante è soprannominata «la Pantera di Goro»?",
+  "options": [
+   "Ornella Vanoni",
+   "Iva Zanicchi",
+   "Milva",
+   "Mina"
+  ],
+  "correct": 2,
+  "explanation": "Iva Zanicchi è invece «l'Aquila di Ligonchio»."
+ },
+ {
+  "id": "mus-00035",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "In che anno si tenne il Live Aid?",
+  "options": [
+   "1981",
+   "1992",
+   "1989",
+   "1985"
+  ],
+  "correct": 3,
+  "explanation": "L'esibizione dei Queen è considerata una delle più belle della storia."
+ },
+ {
+  "id": "mus-00036",
+  "section": "quiz",
+  "category": "Musica",
+  "difficulty": 2,
+  "q": "Quale DJ svedese ha pubblicato «Levels» ed è scomparso nel 2018?",
+  "options": [
+   "Martin Garrix",
+   "David Guetta",
+   "Calvin Harris",
+   "Avicii"
+  ],
+  "correct": 3,
+  "explanation": "Il suo vero nome era Tim Bergling."
+ },
+ {
+  "id": "mit-00017",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Chi è la dea greca della caccia?",
+  "options": [
+   "Atena",
+   "Artemide",
+   "Era",
+   "Estia"
+  ],
+  "correct": 1,
+  "explanation": "I Romani la identificavano con Diana."
+ },
+ {
+  "id": "mit-00018",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Quale dio greco della musica e della poesia era gemello di Artemide?",
+  "options": [
+   "Dioniso",
+   "Ares",
+   "Apollo",
+   "Ermes"
+  ],
+  "correct": 2,
+  "explanation": "Era anche il dio della luce e delle arti."
+ },
+ {
+  "id": "mit-00019",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Quale mostro aveva molte teste che ricrescevano se tagliate?",
+  "options": [
+   "Chimera",
+   "Scilla",
+   "Medusa",
+   "Idra di Lerna"
+  ],
+  "correct": 3,
+  "explanation": "Ucciderla fu una delle dodici fatiche di Ercole."
+ },
+ {
+  "id": "mit-00020",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 1,
+  "q": "Chi è il re degli dei romani?",
+  "options": [
+   "Marte",
+   "Nettuno",
+   "Plutone",
+   "Giove"
+  ],
+  "correct": 3,
+  "explanation": "Corrisponde al greco Zeus."
+ },
+ {
+  "id": "mit-00021",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Chi è il dio romano del mare?",
+  "options": [
+   "Mercurio",
+   "Plutone",
+   "Saturno",
+   "Nettuno"
+  ],
+  "correct": 3,
+  "explanation": "Come il greco Poseidone, impugna un tridente."
+ },
+ {
+  "id": "mit-00022",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Chi rapì Persefone portandola negli Inferi?",
+  "options": [
+   "Ares",
+   "Crono",
+   "Ade",
+   "Poseidone"
+  ],
+  "correct": 2,
+  "explanation": "Ade era il signore del mondo dei morti."
+ },
+ {
+  "id": "mit-00023",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Chi era il padre di Zeus?",
+  "options": [
+   "Crono",
+   "Urano",
+   "Prometeo",
+   "Atlante"
+  ],
+  "correct": 0,
+  "explanation": "Crono divorava i figli per paura di essere spodestato."
+ },
+ {
+  "id": "mit-00024",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Che aspetto ha il dio Pan?",
+  "options": [
+   "Metà uomo e metà pesce",
+   "Metà uomo e metà toro",
+   "Metà uomo e metà cavallo",
+   "Metà uomo e metà capra"
+  ],
+  "correct": 3,
+  "explanation": "Da lui viene la parola «panico»."
+ },
+ {
+  "id": "mit-00025",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Come si chiamano le creature che incantavano i marinai con il loro canto?",
+  "options": [
+   "Gorgoni",
+   "Ninfe",
+   "Arpie",
+   "Sirene"
+  ],
+  "correct": 3,
+  "explanation": "Ulisse si fece legare all'albero della nave per ascoltarle."
+ },
+ {
+  "id": "mit-00026",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Nella mitologia norrena, come si chiama il mondo degli uomini?",
+  "options": [
+   "Niflheim",
+   "Asgard",
+   "Jotunheim",
+   "Midgard"
+  ],
+  "correct": 3,
+  "explanation": "Asgard è il regno degli dei, Jotunheim quello dei giganti."
+ },
+ {
+  "id": "mit-00027",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Quale dio egizio aveva la testa di ibis?",
+  "options": [
+   "Horus",
+   "Anubi",
+   "Ptah",
+   "Thot"
+  ],
+  "correct": 3,
+  "explanation": "Era il dio della scrittura e della sapienza."
+ },
+ {
+  "id": "mit-00028",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Quale dea egizia era la madre di Horus?",
+  "options": [
+   "Iside",
+   "Bastet",
+   "Nefti",
+   "Hathor"
+  ],
+  "correct": 0,
+  "explanation": "Era la moglie di Osiride."
+ },
+ {
+  "id": "mit-00029",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 1,
+  "q": "Quale animale fantastico ha un solo corno sulla fronte?",
+  "options": [
+   "Drago",
+   "Unicorno",
+   "Grifone",
+   "Pegaso"
+  ],
+  "correct": 1,
+  "explanation": "È il simbolo nazionale della Scozia."
+ },
+ {
+  "id": "mit-00030",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 1,
+  "q": "Quale creatura sputa fuoco ed è protagonista di tante leggende?",
+  "options": [
+   "Drago",
+   "Grifone",
+   "Unicorno",
+   "Fenice"
+  ],
+  "correct": 0,
+  "explanation": "San Giorgio è il santo che, secondo la leggenda, uccise un drago."
+ },
+ {
+  "id": "mit-00031",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Quale principessa aiutò Teseo a uscire dal labirinto con un filo?",
+  "options": [
+   "Arianna",
+   "Elettra",
+   "Fedra",
+   "Medea"
+  ],
+  "correct": 0,
+  "explanation": "Da qui l'espressione «il filo di Arianna»."
+ },
+ {
+  "id": "mit-00032",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 3,
+  "q": "Quale dio azteco era il dio della guerra e del sole?",
+  "options": [
+   "Tlaloc",
+   "Huitzilopochtli",
+   "Tezcatlipoca",
+   "Quetzalcoatl"
+  ],
+  "correct": 1,
+  "explanation": "Era il protettore di Tenochtitlán."
+ },
+ {
+  "id": "mit-00033",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 3,
+  "q": "Chi è la dea del sole nella mitologia giapponese?",
+  "options": [
+   "Inari",
+   "Amaterasu",
+   "Izanami",
+   "Benzaiten"
+  ],
+  "correct": 1,
+  "explanation": "Suo fratello è Susanoo, dio delle tempeste."
+ },
+ {
+  "id": "mit-00034",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 3,
+  "q": "Chi è il grande eroe del Ciclo dell'Ulster irlandese?",
+  "options": [
+   "Cú Chulainn",
+   "Fionn mac Cumhaill",
+   "Beowulf",
+   "Brian Boru"
+  ],
+  "correct": 0,
+  "explanation": "Da ragazzo uccise il cane da guardia del fabbro Culann."
+ },
+ {
+  "id": "mit-00035",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 3,
+  "q": "Come si chiama il mostro ucciso da Beowulf?",
+  "options": [
+   "Fáfnir",
+   "Tiamat",
+   "Grendel",
+   "Jörmungandr"
+  ],
+  "correct": 2,
+  "explanation": "Il poema anglosassone fu scritto più di mille anni fa."
+ },
+ {
+  "id": "mit-00036",
+  "section": "quiz",
+  "category": "Mitologia & Leggende",
+  "difficulty": 2,
+  "q": "Quale mostro dello Stretto di Messina faceva coppia con Cariddi?",
+  "options": [
+   "Scilla",
+   "Medusa",
+   "Sfinge",
+   "Idra"
+  ],
+  "correct": 0,
+  "explanation": "Da qui l'espressione «tra Scilla e Cariddi»."
+ },
+ {
+  "id": "mem-00017",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire una «W» scritta in chat?",
+  "options": [
+   "Hai sbagliato",
+   "Una vittoria, cosa ben fatta",
+   "Che noia",
+   "Aspetta un attimo"
+  ],
+  "correct": 1,
+  "explanation": "Il contrario è «L», sconfitta."
+ },
+ {
+  "id": "mem-00018",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire «fr» in chat?",
+  "options": [
+   "Fine round",
+   "Fratello",
+   "Sul serio",
+   "Francese"
+  ],
+  "correct": 2,
+  "explanation": "È l'abbreviazione di for real."
+ },
+ {
+  "id": "mem-00019",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire «ngl»?",
+  "options": [
+   "Non giocare",
+   "Nessun guadagno",
+   "Nuovo livello",
+   "Sinceramente"
+  ],
+  "correct": 3,
+  "explanation": "Da not gonna lie."
+ },
+ {
+  "id": "mem-00020",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Nei giochi online, che cosa è uno «smurf»?",
+  "options": [
+   "Un bot controllato dal gioco",
+   "Un esperto con un account nuovo",
+   "Un account bannato",
+   "Un giocatore tutto blu"
+  ],
+  "correct": 1,
+  "explanation": "Così affronta i principianti e vince facile."
+ },
+ {
+  "id": "mem-00021",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire «IYKYK»?",
+  "options": [
+   "Se lo sai, lo sai",
+   "Ci vediamo dopo",
+   "Tocca a te",
+   "Non ci credo"
+  ],
+  "correct": 0,
+  "explanation": "Da if you know, you know."
+ },
+ {
+  "id": "mem-00022",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Su Discord, a che cosa servono i ruoli?",
+  "options": [
+   "A creare emoji animate",
+   "A dare permessi e colori agli utenti",
+   "A cambiare la lingua dell'app",
+   "A pagare l'abbonamento Nitro"
+  ],
+  "correct": 1,
+  "explanation": "Gli amministratori decidono cosa può fare ogni ruolo."
+ },
+ {
+  "id": "mem-00023",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 1,
+  "q": "Come si chiamano su Discord le stanze in cui si parla a voce?",
+  "options": [
+   "Thread",
+   "Canali vocali",
+   "Server privati",
+   "Ruoli"
+  ],
+  "correct": 1,
+  "explanation": "Nei canali testuali invece si scrive."
+ },
+ {
+  "id": "mem-00024",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire «hype»?",
+  "options": [
+   "Noia totale",
+   "Grande attesa ed entusiasmo",
+   "Messaggio cancellato",
+   "Errore del gioco"
+  ],
+  "correct": 1,
+  "explanation": "Si dice di un'uscita molto attesa."
+ },
+ {
+  "id": "mem-00025",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire «flexare»?",
+  "options": [
+   "Chiedere aiuto",
+   "Uscire dal gioco",
+   "Mettersi in mostra",
+   "Allenarsi in palestra"
+  ],
+  "correct": 2,
+  "explanation": "Viene dall'inglese to flex, mostrare i muscoli."
+ },
+ {
+  "id": "mem-00026",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire «ghostare» qualcuno?",
+  "options": [
+   "Spaventarlo per scherzo",
+   "Sparire senza più rispondere",
+   "Bloccarlo in un gioco",
+   "Seguirlo di nascosto"
+  ],
+  "correct": 1,
+  "explanation": "Da ghost, fantasma."
+ },
+ {
+  "id": "mem-00027",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 1,
+  "q": "Che cosa vuol dire «idk»?",
+  "options": [
+   "Ti voglio bene",
+   "Non lo so",
+   "Ci sono",
+   "È finita"
+  ],
+  "correct": 1,
+  "explanation": "Da I don't know."
+ },
+ {
+  "id": "mem-00028",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire dare del «boomer» a qualcuno online?",
+  "options": [
+   "Che esplode in partita",
+   "Che è fuori moda e all'antica",
+   "Che gioca benissimo",
+   "Che trolla sempre"
+  ],
+  "correct": 1,
+  "explanation": "Viene da baby boomer, i nati nel dopoguerra."
+ },
+ {
+  "id": "mem-00029",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 1,
+  "q": "Che cosa vuol dire «tbh»?",
+  "options": [
+   "A dire il vero",
+   "Troppo bello",
+   "Grazie mille",
+   "Ci vediamo"
+  ],
+  "correct": 0,
+  "explanation": "Da to be honest."
+ },
+ {
+  "id": "mem-00030",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 1,
+  "q": "Che cosa rappresenta «XD» in chat?",
+  "options": [
+   "Un saluto",
+   "Una parolaccia",
+   "Una faccina che ride",
+   "Un errore"
+  ],
+  "correct": 2,
+  "explanation": "La X sono gli occhi chiusi e la D la bocca spalancata."
+ },
+ {
+  "id": "mem-00031",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 3,
+  "q": "Come si chiama la faccia ghignante disegnata con MS Paint nel 2008, simbolo dei troll?",
+  "options": [
+   "Trollface",
+   "Rage Guy",
+   "Forever Alone",
+   "Me Gusta"
+  ],
+  "correct": 0,
+  "explanation": "La disegnò Carlos Ramirez, allora studente."
+ },
+ {
+  "id": "mem-00032",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 3,
+  "q": "Da quale videogioco viene la frase «All your base are belong to us»?",
+  "options": [
+   "Final Fantasy",
+   "Zero Wing",
+   "Contra",
+   "Street Fighter II"
+  ],
+  "correct": 1,
+  "explanation": "È una traduzione inglese sbagliata della versione per Mega Drive."
+ },
+ {
+  "id": "mem-00033",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 3,
+  "q": "Che cosa vuol dire F2P per un videogioco?",
+  "options": [
+   "È per due giocatori",
+   "Funziona senza internet",
+   "Si paga ogni mese",
+   "Si gioca gratis"
+  ],
+  "correct": 3,
+  "explanation": "Da free to play."
+ },
+ {
+  "id": "mem-00034",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire «respawnare»?",
+  "options": [
+   "Tornare in gioco dopo essere morti",
+   "Comprare un'arma nel negozio",
+   "Salvare la partita in corso",
+   "Cambiare server di gioco"
+  ],
+  "correct": 0,
+  "explanation": "Il punto di rinascita si chiama spawn."
+ },
+ {
+  "id": "mem-00035",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 2,
+  "q": "Che cosa vuol dire «loot» in un videogioco?",
+  "options": [
+   "Un compagno di squadra",
+   "Una sconfitta",
+   "Il bottino raccolto",
+   "Una mappa segreta"
+  ],
+  "correct": 2,
+  "explanation": "Spesso si trova nei forzieri o sui nemici sconfitti."
+ },
+ {
+  "id": "mem-00036",
+  "section": "quiz",
+  "category": "Meme & Discord",
+  "difficulty": 3,
+  "q": "Su Twitch, che cosa fa un «raid»?",
+  "options": [
+   "Manda i tuoi spettatori in un'altra diretta",
+   "Blocca la chat a tutti",
+   "Riempie di spam un canale",
+   "Regala abbonamenti a caso"
+  ],
+  "correct": 0,
+  "explanation": "Di solito si fa alla fine della propria live."
+ },
+ {
+  "id": "ani-00042",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "Nell'anime dei Pokémon, quale ragazza è la capopalestra di tipo Acqua di Celestopoli?",
+  "options": [
+   "Lucinda",
+   "Misty",
+   "Serena",
+   "Iris"
+  ],
+  "correct": 1,
+  "explanation": "Viaggia con Ash fin dai primi episodi."
+ },
+ {
+  "id": "ani-00043",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 1,
+  "q": "Quale supereroe DC corre più veloce della luce con la tuta rossa?",
+  "options": [
+   "Aquaman",
+   "Lanterna Verde",
+   "Flash",
+   "Superman"
+  ],
+  "correct": 2,
+  "explanation": "Il Flash più famoso è Barry Allen."
+ },
+ {
+  "id": "ani-00044",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 1,
+  "q": "Come si chiama la strega che vuole rubare la Numero Uno di Paperone?",
+  "options": [
+   "Nonna Papera",
+   "Paperetta",
+   "Brigitta",
+   "Amelia"
+  ],
+  "correct": 3,
+  "explanation": "Vive alle pendici del Vesuvio."
+ },
+ {
+  "id": "ani-00045",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 1,
+  "q": "In Dragon Ball, chi è il principe dei Saiyan?",
+  "options": [
+   "Nappa",
+   "Broly",
+   "Goku",
+   "Vegeta"
+  ],
+  "correct": 3,
+  "explanation": "Da rivale diventa uno degli alleati di Goku."
+ },
+ {
+  "id": "ani-00046",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 1,
+  "q": "Chi si nasconde sotto l'armatura di Iron Man?",
+  "options": [
+   "Steve Rogers",
+   "Bruce Banner",
+   "Tony Stark",
+   "Peter Parker"
+  ],
+  "correct": 2,
+  "explanation": "È un geniale inventore miliardario."
+ },
+ {
+  "id": "ani-00047",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "In One Piece, quale frutto del diavolo ha mangiato Luffy?",
+  "options": [
+   "Frutto Ope Ope",
+   "Frutto Gura Gura",
+   "Frutto Foco Foco",
+   "Frutto Gom Gom"
+  ],
+  "correct": 3,
+  "explanation": "Il frutto ha reso il suo corpo di gomma."
+ },
+ {
+  "id": "ani-00048",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 1,
+  "q": "Chi è il rivale e amico di Naruto?",
+  "options": [
+   "Kakashi Hatake",
+   "Sasuke Uchiha",
+   "Rock Lee",
+   "Neji Hyuga"
+  ],
+  "correct": 1,
+  "explanation": "È uno degli ultimi sopravvissuti del clan Uchiha."
+ },
+ {
+  "id": "ani-00049",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "Come si chiama la protagonista del film La città incantata?",
+  "options": [
+   "Kiki",
+   "Chihiro",
+   "Mei",
+   "Sophie"
+  ],
+  "correct": 1,
+  "explanation": "Lavora nelle terme della strega Yubaba."
+ },
+ {
+  "id": "ani-00050",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "Qual è il manga più venduto della storia?",
+  "options": [
+   "Dragon Ball",
+   "Detective Conan",
+   "One Piece",
+   "Naruto"
+  ],
+  "correct": 2,
+  "explanation": "Ha superato i 500 milioni di copie nel mondo."
+ },
+ {
+  "id": "ani-00051",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "In Detective Conan, qual è il vero nome di Conan?",
+  "options": [
+   "Kogoro Mori",
+   "Heiji Hattori",
+   "Shinichi Kudo",
+   "Kaito Kid"
+  ],
+  "correct": 2,
+  "explanation": "Fu rimpicciolito da un veleno dell'Organizzazione nera."
+ },
+ {
+  "id": "ani-00052",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 3,
+  "q": "Quale studio produce la serie anime di One Piece?",
+  "options": [
+   "Madhouse",
+   "MAPPA",
+   "Toei Animation",
+   "Studio Pierrot"
+  ],
+  "correct": 2,
+  "explanation": "Toei ha prodotto anche gli anime di Dragon Ball."
+ },
+ {
+  "id": "ani-00053",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "Quale supereroe Marvel è il re del Wakanda?",
+  "options": [
+   "Luke Cage",
+   "Black Panther",
+   "Blade",
+   "Falcon"
+  ],
+  "correct": 1,
+  "explanation": "Il suo nome è T'Challa."
+ },
+ {
+  "id": "ani-00054",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "Quale nemico di Spider-Man vola su un aliante con il costume verde?",
+  "options": [
+   "Green Goblin",
+   "Avvoltoio",
+   "Venom",
+   "Dottor Octopus"
+  ],
+  "correct": 0,
+  "explanation": "È Norman Osborn, il padre del suo amico Harry."
+ },
+ {
+  "id": "ani-00055",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "Come si chiama il cugino fortunatissimo di Paperino?",
+  "options": [
+   "Paperoga",
+   "Paperinik",
+   "Archimede",
+   "Gastone"
+  ],
+  "correct": 3,
+  "explanation": "La sua fortuna sfacciata fa infuriare Paperino."
+ },
+ {
+  "id": "ani-00056",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "Come si chiama l'inventore dei fumetti Disney con l'aiutante Edi?",
+  "options": [
+   "Paperoga",
+   "Archimede Pitagorico",
+   "Battista",
+   "Pico de Paperis"
+  ],
+  "correct": 1,
+  "explanation": "In originale si chiama Gyro Gearloose."
+ },
+ {
+  "id": "ani-00057",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 3,
+  "q": "Chi ha creato Diabolik?",
+  "options": [
+   "Sergio Bonelli",
+   "Hugo Pratt",
+   "Max Bunker e Magnus",
+   "Angela e Luciana Giussani"
+  ],
+  "correct": 3,
+  "explanation": "Il primo numero uscì nel 1962."
+ },
+ {
+  "id": "ani-00058",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 2,
+  "q": "Come si chiama la compagna di Diabolik?",
+  "options": [
+   "Valentina",
+   "Altea",
+   "Eva Kant",
+   "Satanik"
+  ],
+  "correct": 2,
+  "explanation": "L'ispettore Ginko dà loro la caccia da sempre."
+ },
+ {
+  "id": "ani-00059",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 3,
+  "q": "Come si chiama il protagonista di Hunter x Hunter?",
+  "options": [
+   "Killua Zoldyck",
+   "Gon Freecss",
+   "Leorio",
+   "Kurapika"
+  ],
+  "correct": 1,
+  "explanation": "Diventa Hunter per ritrovare il padre."
+ },
+ {
+  "id": "ani-00060",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 3,
+  "q": "Chi è l'autore di Berserk?",
+  "options": [
+   "Takehiko Inoue",
+   "Hajime Isayama",
+   "Kentaro Miura",
+   "Hirohiko Araki"
+  ],
+  "correct": 2,
+  "explanation": "Il protagonista è lo spadaccino Gatsu."
+ },
+ {
+  "id": "ani-00061",
+  "section": "quiz",
+  "category": "Anime & Fumetti",
+  "difficulty": 3,
+  "q": "In JoJo, come si chiamano gli spiriti che combattono per i loro utilizzatori?",
+  "options": [
+   "Stand",
+   "Persona",
+   "Quirk",
+   "Nen"
+  ],
+  "correct": 0,
+  "explanation": "Comparvero nella terza parte, Stardust Crusaders."
+ }
+]

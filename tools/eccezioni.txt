@@ -23,3 +23,11 @@ A01 sto10 sto-00004   # Alpi e Pirenei: catene diverse
 A02 sto11 sto-00005   # Danubio: più Paesi attraversati e Budapest
 A01 sci52 sci-00012   # unità della forza e della frequenza
 A01 mit-00004 mit-00005   # dea della caccia e dea dell'amore
+A01 sci56 sci-00029   # simboli chimici di elementi diversi
+A01 mem-00009 mem-00017   # slang diversi
+A01 mem-00009 mem-00018
+A01 mem-00017 mem-00018
+A01 mit33 mit-00017   # dea della saggezza e della caccia
+A01 mit44 mit-00027   # dio con testa di sciacallo e di ibis
+A01 vid-00011 vid-00026   # chi sviluppa Overwatch e Fortnite
+A02 ita32 spo-00024   # Firenze e Mugello: fatti diversi

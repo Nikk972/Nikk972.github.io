@@ -144,7 +144,7 @@ insert into public.questions (id, section, category, difficulty, question, optio
 ('pop-00012', 'quiz', 'Cultura Pop & Web', 1, 'Come si chiama la regina di Frozen con i poteri del ghiaccio?', array['Elsa', 'Rapunzel', 'Merida', 'Anna']::text[], 0, 'Anna è la sua sorella minore.', 'lotto-001'),
 ('pop-00013', 'quiz', 'Cultura Pop & Web', 3, 'In che anno è nato Instagram?', array['2010', '2008', '2012', '2014']::text[], 0, 'Lo fondarono Kevin Systrom e Mike Krieger.', 'lotto-001'),
 ('pop-00014', 'quiz', 'Cultura Pop & Web', 3, 'Che cosa significa la sigla GIF?', array['Global Image Format', 'Graphics Interchange Format', 'Graphic Internet Frame', 'General Image File']::text[], 1, 'Il formato fu creato da CompuServe nel 1987.', 'lotto-001'),
-('pop-00015', 'quiz', 'Cultura Pop & Web', 3, 'Qual è il vero nome di Lady Gaga?', array['Katheryn Hudson', 'Stefani Germanotta', 'Alecia Moore', 'Robyn Fenty']::text[], 1, 'Ha origini italiane da parte di padre.', 'lotto-001'),
+('pop-00015', 'quiz', 'Cultura Pop & Web', 3, 'In quale Paese è nata la LEGO?', array['Germania', 'Danimarca', 'Paesi Bassi', 'Svezia']::text[], 1, 'Il nome viene dal danese «leg godt», gioca bene.', 'lotto-001'),
 ('pop-00016', 'quiz', 'Cultura Pop & Web', 3, 'Nel Risiko! italiano, con quanti dadi al massimo può difendersi chi viene attaccato?', array['3', '4', '2', '1']::text[], 0, 'In molte edizioni estere del Risk il difensore ne lancia al massimo 2.', 'lotto-001'),
 ('cuc-00001', 'quiz', 'Cibo & Cucina', 2, 'Da quale regione viene la ribollita?', array['Umbria', 'Toscana', 'Emilia-Romagna', 'Liguria']::text[], 1, 'È una zuppa di pane raffermo, cavolo nero e fagioli.', 'lotto-001'),
 ('cuc-00002', 'quiz', 'Cibo & Cucina', 2, 'Quale vitigno è alla base del Chianti?', array['Sangiovese', 'Barbera', 'Montepulciano', 'Nebbiolo']::text[], 0, 'Il Nebbiolo è invece l''uva del Barolo.', 'lotto-001'),
@@ -176,7 +176,7 @@ insert into public.questions (id, section, category, difficulty, question, optio
 ('mus-00012', 'quiz', 'Musica', 1, 'Chi cantava «Nel blu dipinto di blu», vincitrice di Sanremo nel 1958?', array['Adriano Celentano', 'Claudio Villa', 'Domenico Modugno', 'Gianni Morandi']::text[], 2, 'È più conosciuta come «Volare».', 'lotto-001'),
 ('mus-00013', 'quiz', 'Musica', 3, 'Quale opera di Puccini è ambientata a Pechino?', array['Turandot', 'La bohème', 'Tosca', 'Madama Butterfly']::text[], 0, 'Rimasta incompiuta, fu completata da Franco Alfano.', 'lotto-001'),
 ('mus-00014', 'quiz', 'Musica', 3, 'In quale città nacque Wolfgang Amadeus Mozart?', array['Praga', 'Vienna', 'Salisburgo', 'Monaco di Baviera']::text[], 2, 'Morì a Vienna nel 1791, a soli 35 anni.', 'lotto-001'),
-('mus-00015', 'quiz', 'Musica', 3, 'Chi vinse il primo Festival di Sanremo, nel 1951?', array['Domenico Modugno', 'Nilla Pizzi', 'Claudio Villa', 'Mina']::text[], 1, 'Vinse con «Grazie dei fiori».', 'lotto-001'),
+('mus-00015', 'quiz', 'Musica', 3, 'Quale soprano fu soprannominata «la Divina»?', array['Montserrat Caballé', 'Maria Callas', 'Renata Tebaldi', 'Joan Sutherland']::text[], 1, 'Fu una delle più grandi interpreti della Norma di Bellini.', 'lotto-001'),
 ('mus-00016', 'quiz', 'Musica', 3, 'Quale compositore russo ha scritto «Il lago dei cigni»?', array['Pëtr Il''ič Čajkovskij', 'Modest Musorgskij', 'Sergej Rachmaninov', 'Igor Stravinskij']::text[], 0, 'Il balletto debuttò a Mosca nel 1877.', 'lotto-001'),
 ('mit-00001', 'quiz', 'Mitologia & Leggende', 2, 'Quale dea greca è la madre di Persefone?', array['Afrodite', 'Demetra', 'Estia', 'Era']::text[], 1, 'Il ritorno di Persefone dall''Ade spiegava l''arrivo della primavera.', 'lotto-001'),
 ('mit-00002', 'quiz', 'Mitologia & Leggende', 2, 'Quale musico scese nell''Ade per riportare in vita Euridice?', array['Apollo', 'Ermes', 'Pan', 'Orfeo']::text[], 3, 'La perse per essersi voltato a guardarla prima dell''uscita.', 'lotto-001'),
@@ -251,6 +251,8 @@ insert into public.questions (id, section, category, difficulty, question, optio
 ('ani-00039', 'quiz', 'Anime & Fumetti', 3, 'Chi è l''autrice di Sailor Moon?', array['Clamp', 'Rumiko Takahashi', 'Ai Yazawa', 'Naoko Takeuchi']::text[], 3, 'Rumiko Takahashi è invece l''autrice di Ranma ½ e Inuyasha.', 'lotto-001'),
 ('ani-00040', 'quiz', 'Anime & Fumetti', 3, 'In Fullmetal Alchemist, che cosa perde Alphonse nel tentativo di riportare in vita la madre?', array['La voce', 'Tutto il corpo', 'Una gamba', 'Un braccio']::text[], 1, 'Il fratello Edward lega la sua anima a un''armatura.', 'lotto-001'),
 ('ani-00041', 'quiz', 'Anime & Fumetti', 3, 'Quale fumettista ha creato Lupo Alberto?', array['Jacovitti', 'Silver', 'Bonvi', 'Altan']::text[], 1, 'La striscia nasce nel 1973 ed è ambientata nella fattoria McKenzie.', 'lotto-001')
-on conflict do nothing;
+on conflict (id) do update set section = excluded.section, category = excluded.category,
+  difficulty = excluded.difficulty, question = excluded.question, options = excluded.options,
+  correct = excluded.correct, explanation = excluded.explanation, updated_at = now();
 
 select category, count(*) as domande from public.questions where source = 'lotto-001' group by category order by category;

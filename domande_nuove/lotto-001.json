@@ -2134,15 +2134,15 @@
   "section": "quiz",
   "category": "Cultura Pop & Web",
   "difficulty": 3,
-  "q": "Qual è il vero nome di Lady Gaga?",
+  "q": "In quale Paese è nata la LEGO?",
   "options": [
-   "Katheryn Hudson",
-   "Stefani Germanotta",
-   "Alecia Moore",
-   "Robyn Fenty"
+   "Germania",
+   "Danimarca",
+   "Paesi Bassi",
+   "Svezia"
   ],
   "correct": 1,
-  "explanation": "Ha origini italiane da parte di padre."
+  "explanation": "Il nome viene dal danese «leg godt», gioca bene."
  },
  {
   "id": "pop-00016",
@@ -2614,15 +2614,15 @@
   "section": "quiz",
   "category": "Musica",
   "difficulty": 3,
-  "q": "Chi vinse il primo Festival di Sanremo, nel 1951?",
+  "q": "Quale soprano fu soprannominata «la Divina»?",
   "options": [
-   "Domenico Modugno",
-   "Nilla Pizzi",
-   "Claudio Villa",
-   "Mina"
+   "Montserrat Caballé",
+   "Maria Callas",
+   "Renata Tebaldi",
+   "Joan Sutherland"
   ],
   "correct": 1,
-  "explanation": "Vinse con «Grazie dei fiori»."
+  "explanation": "Fu una delle più grandi interpreti della Norma di Bellini."
  },
  {
   "id": "mus-00016",
